@@ -738,6 +738,8 @@ function renderTodo(){
 let fWhen = '', fDate = '', fSel = new Set(), fPrio = '', fEng = false;   // 영어 분류는 없앰
 // 정렬: 아직 안 한 일 → 대기 → 완료
 const rk = t => t.done ? 2 : (t.wait ? 1 : 0);
+// 완료끼리는 완료한 날짜 최신순 → 오래전에 체크한 건 맨 아래
+const dnc = (a,b) => (a.done && b.done) ? ((b.doneOn||'').localeCompare(a.doneOn||'') || b.row-a.row) : 0;
 const ordc = (a,b) => (a.ord==null?1e9:a.ord) - (b.ord==null?1e9:b.ord);   // 직접 정한 순서
 const canDrag = t => !t.done && !t.wait && t.row > 0;
 try { fSel = new Set(JSON.parse(localStorage.getItem('fsel') || '[]')); fSel.delete('eng'); } catch(e){}
@@ -745,7 +747,7 @@ function renderFuture(){
   const all = D.todos || [], tom = addDays(D.today,1), keep = $('#fin') ? $('#fin').value : '';
   const mine = all.filter(t => !t.cal);
   const fut = mine.filter(t => t.date && t.date > tom);
-  const none = mine.filter(t => !t.date).sort((a,b) => (rk(a)-rk(b)) || ordc(a,b) || (a.due||'9999').localeCompare(b.due||'9999') || a.row-b.row);   // 완료해도 삭제 전까지 남김
+  const none = mine.filter(t => !t.date).sort((a,b) => (rk(a)-rk(b)) || dnc(a,b) || ordc(a,b) || (a.due||'9999').localeCompare(b.due||'9999') || a.row-b.row);   // 완료해도 삭제 전까지 남김
   const PR = ['‼️‼️','‼️','꾸준히','☕️','🛝','⏳'];
   $('#title').innerHTML = '앞으로 할 일<small>날짜는 마감일 · 할 날은 오늘/내일 버튼으로</small>';
   $('#todaybtn').hidden = true; $('#week').style.display = 'none'; $('#summary').style.display = 'none';
@@ -769,7 +771,7 @@ function renderFuture(){
   const okT = t => !fSel.has('eng') || isEng(t);
   const keys = [...new Set(fut.filter(okT).map(t => t.date))].sort();
   if (showG('date')) keys.forEach(k => {
-    const list = fut.filter(t => t.date === k && okT(t)).sort((a,b) => (rk(a)-rk(b)) || ordc(a,b) || byTime(a,b));
+    const list = fut.filter(t => t.date === k && okT(t)).sort((a,b) => (rk(a)-rk(b)) || dnc(a,b) || ordc(a,b) || byTime(a,b));
     h += '<section class="sec dsec"><h2><span><b>' + fmtK(k) + '</b></span><span>' + list.length + '</span></h2><div class="list">' + list.map(t => todoItem(t,'future', canDrag(t))).join('') + '</div></section>';
   });
   const nn = none.filter(okT);
