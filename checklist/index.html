@@ -466,7 +466,10 @@ function render(){
   $('#cnt').innerHTML = `<b>${st.done}</b> / ${st.tot}`;
   $('#metric').innerHTML = S.metric ? `${esc(S.metric.label.replace('시간',''))||'기상'} <input id="mval" inputmode="decimal" value="${esc(S.metric.v[idx]||'')}" placeholder="–">` : '';
 
-  let h = cbBar();   // 루틴 + 할 일 한 화면: 아침 루틴 → 할 일 → 나머지 루틴
+  let h = cbBar();   // 루틴 + 할 일 한 화면: 📝 메모 → 아침 루틴 → 할 일 → 나머지 루틴
+  if (S.note){
+    h += `<section class="sec"><h2><span>📝</span></h2><div class="note"><textarea data-row="${S.note.row}" placeholder="오늘 있었던 일, 메모…">${esc(S.note.v[idx]||'')}</textarea></div></section>`;
+  }
   const amI = S.secs.findIndex(s => /☼|아침/.test(s.name||''));
   let todoDone = false;
   const putTodos = () => { if (todoDone || editCb) return; todoDone = true; h += todaySection(d.key); };
@@ -481,9 +484,6 @@ function render(){
     h += `</div></section>`;
   });
   putTodos();
-  if (S.note){
-    h += `<section class="sec"><h2><span>비고</span></h2><div class="note"><textarea data-row="${S.note.row}" placeholder="오늘 있었던 일, 메모…">${esc(S.note.v[idx]||'')}</textarea></div></section>`;
-  }
   if (S.arch.length){
     h += `<details class="arch"${S._archOpen?' open':''}><summary>숨긴 루틴 ${S.arch.length}개 ▾</summary><div class="list">${S.arch.map(itemHtml).join('')}</div></details>`;
   }
