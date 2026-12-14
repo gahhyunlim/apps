@@ -448,7 +448,8 @@ function render(){
   $('#week').style.display = ''; $('#summary').style.display = '';
   if (!D.dates.length){ $('#main').innerHTML='<div class="empty">날짜 칸을 찾지 못했어요.</div>'; return; }
   const d = D.dates[idx], date = dt(d.key), isToday = d.key === D.today;
-  $('#title').innerHTML = `${date.getMonth()+1}월 ${date.getDate()}일 (${WD[date.getDay()]})<small id="sub">${isToday?'오늘':''}${!isToday && D.today && d.key < D.today ? '지난 날 기록':''}${!isToday && d.key > D.today ? '앞으로의 날':''}</small>`;
+  const rl = isToday ? '오늘' : d.key === addDays(D.today,-1) ? '어제' : d.key === addDays(D.today,1) ? '내일' : '';   // 맨 위 큰 날짜와 겹치지 않게
+  $('#title').innerHTML = `${rl || ((date.getMonth()+1) + '월 ' + date.getDate() + '일 (' + WD[date.getDay()] + ')')}<small id="sub">${!isToday && D.today && d.key < D.today ? '지난 날 기록':''}${!isToday && d.key > D.today ? '앞으로의 날':''}</small>`;
   $('#todaybtn').hidden = isToday || !D.dates.some(x=>x.key===D.today);
   $('#prev').disabled = idx===0; $('#next').disabled = idx===D.dates.length-1;
   $('#prev').style.opacity = idx===0?.35:1; $('#next').style.opacity = idx===D.dates.length-1?.35:1;
