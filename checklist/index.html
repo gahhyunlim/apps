@@ -146,6 +146,9 @@ body.stale #main{opacity:.35;pointer-events:none}
 .titem .txt{flex:1 1 auto;min-width:0;max-width:calc(100% - 30px)}
 .qb .mini{height:24px;padding:0 7px;border-radius:12px;font-size:11px;letter-spacing:-.3px}
 .addrow{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+/* 맨 위 오늘 날짜 (하루 기준 = 새벽 4시) */
+.bigdate{font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.15;padding:4px 2px 6px}
+.bigdate small{font-size:15px;font-weight:600;color:var(--mute);margin-left:6px}
 .addrow:first-child{border-top:0}
 .addrow input{flex:1;min-width:0;border:0;background:transparent;padding:6px 0;outline:none}
 .addrow input::placeholder{color:var(--dim)}
@@ -244,6 +247,7 @@ header{padding:6px 0 4px}
 <div class="saving" id="saving" title="저장 중"></div>
 <div class="wrap">
   <header>
+    <div class="bigdate" id="bigdate"></div>
     <div class="top">
       <h1 id="title">오늘 루틴<small id="sub">불러오는 중…</small></h1>
       <button class="todaybtn" id="todaybtn" hidden>오늘</button>
@@ -433,6 +437,7 @@ function ring(p){
 }
 
 function render(){
+  if (D && D.today){ const x = dt(D.today); $('#bigdate').innerHTML = (x.getMonth()+1) + '월 ' + x.getDate() + '일<small>' + WD[x.getDay()] + '요일</small>'; }
   $('#mbtn').classList.toggle('on', view==='month');
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v===view));
   $('#prev').style.visibility = $('#next').style.visibility = (view==='todo' || view==='future') ? 'hidden' : '';
@@ -647,6 +652,8 @@ $('#main').addEventListener('touchend', e=>{
 // 앱으로 돌아오면 시트 내용 다시 가져오기
 // 앱으로 돌아왔을 때: 1분 넘게 나가 있었을 때만 새로 불러오기 (잠깐 다녀온 건 그대로)
 let hiddenAt = 0;
+// 앱을 켜 둔 채 하루 기준 시각(새벽 4시)이 지나면 새 날로 다시 불러오기
+setInterval(() => { if (D && D.today && !pending && !typing() && D.today !== dayKeyNow()) load(); }, 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden){ hiddenAt = Date.now(); return; }
   if (D && !pending && Date.now() - hiddenAt > 60000 && document.activeElement.tagName!=='TEXTAREA') load(D.dates[idx] && D.dates[idx].key);
