@@ -88,7 +88,8 @@ details.arch .list{margin-top:8px;opacity:.85}
 .loading{padding:80px 0;text-align:center;color:var(--mute)}
 /* 시트에서 최신 내용 불러오는 동안: 화면 흐리게 + 안내 표시 */
 #main{transition:opacity .2s}
-body.stale #main{opacity:.35;pointer-events:none}
+body.stale.lock #main{opacity:.35;pointer-events:none}   /* 저장된 화면에 오늘 칸이 없을 때만 전체 잠금 */
+body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 옛 글 위에 덮어쓰지 않게 글 칸만 잠깐 잠금 */
 #syncbar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;font-size:13px;padding:7px 14px;border-radius:99px;display:none;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}
 #syncbar.on{display:flex}
 #syncbar.soft{background:rgba(60,55,50,.75);font-size:12px;padding:5px 12px}
@@ -326,11 +327,12 @@ function show(data, keepKey){
   idx = Math.max(0, i);
   if (!typing() && !$('#sheet').classList.contains('on')) render();
 }
-// 0: 끝 / 1: 시트 불러오는 중(화면 흐리게) / 2: 캘린더 맞추는 중(작게만 표시)
+// 0: 끝 / 1: 시트 불러오는 중(체크·추가는 바로 가능, 글 칸만 잠금) / 2: 캘린더 맞추는 중
 function setSync(st){
   document.body.classList.toggle('stale', st === 1);
+  document.body.classList.toggle('lock', st === 1 && !(D && D.today === dayKeyNow() && D.dates.some(d => d.key === D.today)));
   const b = document.getElementById('syncbar'); if (!b) return;
-  b.classList.toggle('on', st > 0); b.classList.toggle('soft', st === 2);
+  b.classList.toggle('on', st > 0); b.classList.toggle('soft', st === 2 || !document.body.classList.contains('lock'));
   b.querySelector('span').textContent = st === 1 ? '최신 내용 불러오는 중…' : '캘린더 맞추는 중…';
 }
 // 다른 기기에서 바꾼 칸 하나를 화면 데이터에 반영. 모르는 줄이면 false (→ 전체 다시 불러오기로 맞춤)
@@ -352,7 +354,7 @@ async function load(keepKey, force){
   const my = ++loadSeq;
   setSync(1);
   // 1) 지난번 화면을 바로 보여줌
-  if (!D){ try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.dates){ if (c.today !== dayKeyNow()) c.ver = null; c.today = dayKeyNow(); show(c); } } catch(e){} }
+  if (!D){ try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.dates){ if (c.today !== dayKeyNow()) c.ver = null; c.today = dayKeyNow(); show(c); setSync(1); } } catch(e){} }
   try{
     // 1.5) ⚡ 지난번 이후 바뀐 칸만 받아서 바로 맞춤 (시트 파일을 안 열어서 빠름)
     if (D && D.ver != null && D.today === dayKeyNow()){
@@ -378,7 +380,7 @@ async function load(keepKey, force){
     // 2) 시트 내용 (캘린더 동기화 없이 빠르게)
     // 불러오는 사이에 체크·저장을 했으면 그 결과는 옛날 것이라 버리고 다시 불러옴
     let data = null;
-    for (let t = 0; t < 3; t++){
+    for (let t = 0; t < 8; t++){
       const s = wseq;
       const got = await call('getData', false, loadedFrom);
       await idle(); if (my !== loadSeq) return;
@@ -877,7 +879,7 @@ document.addEventListener('click', e => {
   }
   if (act==='wait'){ const w = !t.wait; patchTodo(t, {wait: w}); toast(w ? '대기로 옮겼어요' : '대기를 풀었어요'); }
   if (act==='someday'){ patchTodo(t, {date: ''}); toast('언젠가 목록으로 보냈어요'); }
-  if (act==='edit') openEdit(t);
+  if (act==='edit'){ if (document.body.classList.contains('stale')) toast('최신 내용 확인 중이에요 · 잠시 뒤 다시 눌러 주세요'); else openEdit(t); }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
@@ -935,6 +937,7 @@ function openEdit(t){
 // 밤에 '내일 할일' 체크하면 뜨는 창
 function openPicker(){
   if (!D) return;
+  if (document.body.classList.contains('stale')){ setTimeout(openPicker, 200); return; }   // 최신 목록이 온 뒤에 열기
   const tom = addDays(D.today,1);
   const cand = (D.todos||[]).filter(t => !t.done && !rec(t) && (!t.date || t.date <= tom) && !(!t.date && copyOf(t, tom)))
     .sort((a,b) => ((b.date===tom)-(a.date===tom)) || (a.date?0:1)-(b.date?0:1) || pr(a)-pr(b) || (a.due||'9999').localeCompare(b.due||'9999') || a.row-b.row);
