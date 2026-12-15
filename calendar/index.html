@@ -59,7 +59,7 @@ main{flex:1;min-height:0;display:flex}
 .dn{display:flex;align-items:center;gap:3px;height:21px;flex:none;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden}
 .dn b{min-width:21px;height:21px;padding:0 3px;display:grid;place-items:center;border-radius:6px}
 .now .dn b{background:var(--mark);color:var(--ink)}
-.dn span{font-size:10px;font-weight:600;overflow:hidden}
+.hn{flex:none;font-size:9px;line-height:11px;font-weight:600;color:var(--sub);padding:0 3px 1px;overflow-wrap:anywhere}   /* 공휴일 이름: 날짜 아래, 길면 줄바꿈 */
 .evs{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;margin-top:1px}
 /* 한 번뿐인 일정 = 형광펜으로 칠함 / 반복 일정 = 색 선만 */
 .ev{flex:none;font-size:9px;line-height:11px;padding:1px 3px;border-radius:3px;overflow:hidden;word-break:break-all;font-weight:600;background:var(--f);max-height:24px}
@@ -124,7 +124,7 @@ main{flex:1;min-height:0;display:flex}
   header #reload,header #cfg{order:0}
   main{padding:0 28px 20px;gap:28px}
   .wds{font-size:14px;text-align:left}.wds div{padding-left:8px}
-  .c{padding:6px 6px 4px}.dn{font-size:17px;height:26px}.dn b{height:26px;min-width:27px}.dn span{font-size:12.5px}
+  .c{padding:6px 6px 4px}.dn{font-size:17px;height:26px}.dn b{height:26px;min-width:27px}.hn{font-size:11px;line-height:14px;padding:0 5px 1px}
   .evs{gap:2px;margin-top:2px}
   .ev{font-size:11px;line-height:14px;padding:1px 5px;max-height:30px}.ev.r{max-height:16px;padding:1px 5px}
   .ev i{display:inline;font-weight:600;margin-right:4px;font-variant-numeric:tabular-nums}
@@ -249,7 +249,7 @@ function render(){
     for (let i = 0; i < n; i++){
       const k = plus(a, i), o = onDay(k), red = o.hol.some(e => !e.n);
       const ev = o.evs.slice().sort((x, y) => rank(x) - rank(y));   // 한 번뿐인 일정 먼저
-      h += `<div class="c${k.slice(0,7) !== m ? ' out' : ''}${k === t ? ' now' : ''}${k === sel ? ' sel' : ''}" data-k="${k}" role="button" tabindex="0" aria-label="${D(k).getMonth()+1}월 ${D(k).getDate()}일, 일정 ${ev.length}개"><div class="dn ${red ? 'su' : dcls(k)}"><b>${D(k).getDate()}</b>${o.hol.length ? `<span>${esc(o.hol[0].t)}</span>` : ''}</div><div class="evs">` +
+      h += `<div class="c${k.slice(0,7) !== m ? ' out' : ''}${k === t ? ' now' : ''}${k === sel ? ' sel' : ''}" data-k="${k}" role="button" tabindex="0" aria-label="${D(k).getMonth()+1}월 ${D(k).getDate()}일, 일정 ${ev.length}개"><div class="dn ${red ? 'su' : dcls(k)}"><b>${D(k).getDate()}</b></div>${o.hol.map(e => `<div class="hn${e.n ? '' : ' su'}">${esc(e.t)}</div>`).join('')}<div class="evs">` +
         ev.map(e => `<div class="ev${quiet(e) ? ' r' : ''}" style="${sty(e)}">${e.a ? '' : `<i>${tm(e, k)}</i>`}${esc(e.t || '(제목 없음)')}</div>`).join('') + '</div></div>';
     }
     $('#view').innerHTML = h + '</div>'; fit();
