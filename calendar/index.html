@@ -62,8 +62,8 @@ main{flex:1;min-height:0;display:flex}
 .hn{flex:none;font-size:9px;line-height:11px;font-weight:600;color:var(--sub);padding:0 3px 1px;overflow-wrap:anywhere}   /* 공휴일 이름: 날짜 아래, 길면 줄바꿈 */
 .evs{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;margin-top:1px}
 /* 한 번뿐인 일정 = 형광펜으로 칠함 / 반복 일정 = 색 선만 */
-.ev{flex:none;font-size:9px;line-height:11px;padding:1px 3px;border-radius:3px;overflow:hidden;word-break:break-all;font-weight:600;background:var(--f);max-height:24px}
-.ev.r{background:none;font-weight:500;color:#444a56;border-left:2px solid var(--b);border-radius:0;white-space:nowrap;max-height:13px}
+.ev{flex:none;font-size:9px;line-height:11px;padding:1px 3px;border-radius:3px;overflow:hidden;white-space:nowrap;font-weight:600;background:var(--f);max-height:13px}   /* 한 줄만, 길면 잘림 */
+.ev.r{background:none;font-weight:500;color:#444a56;border-left:2px solid var(--b);border-radius:0}
 .ev i{font-style:normal;display:none}
 .more{flex:none;font-size:9px;line-height:11px;font-weight:700;color:var(--sub);padding-left:3px}
 
@@ -126,9 +126,8 @@ main{flex:1;min-height:0;display:flex}
   .wds{font-size:14px;text-align:left}.wds div{padding-left:8px}
   .c{padding:6px 6px 4px}.dn{font-size:17px;height:26px}.dn b{height:26px;min-width:27px}.hn{font-size:11px;line-height:14px;padding:0 5px 1px}
   .evs{gap:2px;margin-top:2px}
-  .ev{font-size:11px;line-height:14px;padding:1px 5px;max-height:30px}.ev.r{max-height:16px;padding:1px 5px}
+  .ev{font-size:11px;line-height:14px;padding:1px 5px;max-height:16px}
   .ev i{display:inline;font-weight:600;margin-right:4px;font-variant-numeric:tabular-nums}
-  .one .ev{white-space:nowrap;text-overflow:ellipsis}
   .more{font-size:10.5px;line-height:13px;padding-left:5px}
   .ev.r:hover,.li.r:hover{background:var(--soft)}
   #side{display:block;width:320px;flex:none;overflow-y:auto;padding-top:4px}
@@ -273,7 +272,6 @@ function rows(k, o){
 }
 function dayHtml(k){ const d = D(k); return `<div class="dh"><h2>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h2><button class="add" data-new="${k}">일정 추가</button></div>` + rows(k, onDay(k)); }
 function fit(){   // 칸에 안 들어가는 일정은 +n 으로
-  if (innerWidth >= 900) document.querySelectorAll('.evs').forEach(x => { if (x.scrollHeight > x.clientHeight) x.classList.add('one'); });   // 넘치면 한 줄씩만
   const jobs = [...document.querySelectorAll('.evs')].map(x => ({x, h:x.clientHeight, k:[...x.children].map(c => c.offsetHeight)}));
   const big = innerWidth >= 900, gap = 2, mh = big ? 13 : 11;
   jobs.forEach(({x, h, k}) => {
