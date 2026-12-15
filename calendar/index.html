@@ -175,7 +175,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbx3HS2e8xvHCm8HjOCk8I5B
 
 /* 저장소 */
 const ls = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(_) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} } };
-let months = ls.get('cal_cache1', {}), cals = ls.get('cal_cals', []), off = new Set(ls.get('cal_off', [])), hideR = ls.get('cal_hideR', false), view = ls.get('cal_view', 'month');
+let months = ls.get('cal_cache1', {}), cals = ls.get('cal_cals', []), off = new Set(ls.get('cal_off', [])), subs = new Set(ls.get('cal_subs', [])), hideR = ls.get('cal_hideR', false), view = ls.get('cal_view', 'month');
 
 /* 날짜 */
 const p2 = n => String(n).padStart(2, '0'), K = d => d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate());
@@ -226,10 +226,12 @@ async function sync(force){
 
 /* 일정 고르기 */
 const calOf = id => cals.find(c => c.id === id) || {};
+const sub = id => { const c = calOf(id); return c.id && !c.own && !c.hol; };   // 구독 캘린더(공휴일 제외)는 직접 켜기 전까지 숨김
+const hid = id => sub(id) ? !subs.has(id) : off.has(id);
 function onDay(k){
   const src = months[sel.slice(0,7)], inSel = (() => { const [a,b] = grid(sel.slice(0,7)); return k >= a && k < b; })();
   const es = (inSel && src) || months[k.slice(0,7)] || [];
-  const r = es.filter(e => !off.has(e.c) && (e.a ? e.s <= k && e.e > k : e.s.slice(0,10) === k || (e.s.slice(0,10) < k && e.e > k + 'T00:00')));
+  const r = es.filter(e => !hid(e.c) && (e.a ? e.s <= k && e.e > k : e.s.slice(0,10) === k || (e.s.slice(0,10) < k && e.e > k + 'T00:00')));
   return { hol: r.filter(e => calOf(e.c).hol), evs: r.filter(e => !calOf(e.c).hol && !(hideR && e.r)).sort((x, y) => (y.a||0) - (x.a||0) || oth(x) - oth(y) || x.s.localeCompare(y.s) || x.t.localeCompare(y.t)) };
 }
 const tm = (e, k) => e.s.slice(0,10) === k ? e.s.slice(11) : '~' + (e.e.slice(0,10) === k ? e.e.slice(11) : '계속');
@@ -350,7 +352,7 @@ function del(){
   write(() => eachM(a => a.filter(x => !(x.id === e.id && x.c === e.c && (all || x.s === e.s)))), 'calDel', {c:e.c, id:e.id, s:e.s}, all);
 }
 function cfg(){
-  openSheet('<div class="dh"><h2>보여줄 캘린더</h2></div>' + cals.map(c => `<label class="cal"><input type="checkbox" data-cal="${esc(c.id)}" ${off.has(c.id) ? '' : 'checked'}><span>${esc(c.main ? '내 캘린더' : c.name)}</span></label>`).join('') + '<p class="hint">칠해진 일정은 한 번뿐인 일정, 색 선만 있는 일정은 반복 일정, 회색 선은 구독 중인 캘린더의 일정이에요.</p>');
+  openSheet('<div class="dh"><h2>보여줄 캘린더</h2></div>' + cals.map(c => `<label class="cal"><input type="checkbox" data-cal="${esc(c.id)}" ${hid(c.id) ? '' : 'checked'}><span>${esc(c.main ? '내 캘린더' : c.name)}</span></label>`).join('') + '<p class="hint">칠해진 일정은 한 번뿐인 일정, 색 선만 있는 일정은 반복 일정, 회색 선은 구독 중인 캘린더의 일정이에요.</p>');
 }
 
 /* 조작 */
@@ -374,7 +376,7 @@ document.addEventListener('click', ev => {
 function pick(k){ picked = true; const big = innerWidth >= 900; sel = k.slice(0,7) === sel.slice(0,7) || big ? k : sel; if (!big) openSheet(dayHtml(k), k); render(); if (big) sync(); }
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t.dataset.cal){ t.checked ? off.delete(t.dataset.cal) : off.add(t.dataset.cal); ls.set('cal_off', [...off]); render(); }
+  if (t.dataset.cal){ const c = t.dataset.cal; if (sub(c)){ t.checked ? subs.add(c) : subs.delete(c); ls.set('cal_subs', [...subs]); } else { t.checked ? off.delete(c) : off.add(c); ls.set('cal_off', [...off]); } render(); }
   if (t.id === 'e_s' && $('#e_e').value < t.value) $('#e_e').value = t.value;
   if (t.id === 'e_st' && $('#e_s').value === $('#e_e').value && $('#e_et').value <= t.value){ const [h, m] = t.value.split(':').map(Number); $('#e_et').value = h < 23 ? p2(h+1) + ':' + p2(m) : '23:59'; }
   if (t.id === 'e_r') $('#e_uw').hidden = !t.value;
