@@ -59,6 +59,15 @@
   main{padding:4px 18px}
   .sec.fav{box-shadow:0 0 0 1.5px #f3cf5a inset,0 1px 3px #0000000a}
   .pill.out{background:#eef1f5;color:#9aa3b2}
+  /* 오늘의 재료 */
+  .sec.today{box-shadow:0 0 0 1.5px #ff9f5a inset,0 1px 3px #0000000a}
+  .sec.today .sec-h{margin-bottom:10px}
+  .sec.today .sec-h h2{margin:0}
+  .sec.today .until{font-size:12px;color:var(--sub);font-weight:600;margin-top:10px}
+  .sec.today .hint{border:1.5px dashed #d5dbe5;border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--sub)}
+  .sec.today .x{opacity:.45;margin-left:5px;font-size:12px}
+  .sec.today.float{position:sticky;z-index:4;box-shadow:0 0 0 1.5px #ff9f5a inset,0 10px 24px #00000026}
+  .sec.today.over{background:#fff3e8;box-shadow:0 0 0 2.5px #ff8a33 inset,0 10px 24px #00000026}
   .sec{background:var(--card);border-radius:18px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:0 1px 3px #0000000a}
   .sec h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
   .sec h2 span{color:var(--sub);font-weight:600;font-size:13px}
@@ -265,7 +274,7 @@ function renderFridge(){
     const inF = favs.map(n => items.find(i => i.name===n)).filter(i => i && (!q || i.name.includes(q)));
     const outF = favs.filter(n => !items.some(i => i.name===n) && (!q || n.includes(q)));
     if (inF.length || outF.length) html += `<section class="sec fav"><h2>⭐ 자주 먹는 것 <span>${inF.length}</span></h2><div class="pills">` +
-      inF.map(i => { const k = i.cats.find(c => EMO[c]) || '기타'; return `<button class="pill" style="${catStyle(k)}" onclick="openEdit('${i.id}')">${EMO[k]||'📦'} ${esc(i.name)}</button>`; }).join('') +
+      inF.map(i => { const k = i.cats.find(c => EMO[c]) || '기타'; return `<button class="pill" style="${catStyle(k)}" onpointerdown="pillDown(event,'${i.id}',true)" oncontextmenu="return false" onclick="if(!pillSuppress)openEdit('${i.id}')">${EMO[k]||'📦'} ${esc(i.name)}</button>`; }).join('') +
       outF.map(n => `<button class="pill out" data-n="${esc(n)}" onclick="openFavOut(this.dataset.n)">${esc(n)} · 없음</button>`).join('') + `</div></section>`;
   }
   groups.forEach(k => {
@@ -276,8 +285,8 @@ function renderFridge(){
       list.map(i => `<button class="pill" data-id="${i.id}" style="${catStyle(k)}" onpointerdown="pillDown(event,'${i.id}')" oncontextmenu="return false" onclick="if(!pillSuppress)openEdit('${i.id}')">${favs.includes(i.name)?'⭐ ':''}${esc(i.name)}</button>`).join('') +
       `</div></section>`;
   });
-  document.getElementById('main').innerHTML = html ||
-    `<div class="empty">${!state.loaded ? '🧊 냉장고 여는 중…' : q ? `'${esc(q)}' 없어 😢<br><br><button class="put" data-n="${esc(q)}" onclick="quickAdd(this.dataset.n,true)">🛒 장바구니</button> <button class="put alt" data-n="${esc(q)}" onclick="quickAdd(this.dataset.n,false)">✨ 위시</button>` : '텅 비었어!'}</div>`;
+  document.getElementById('main').innerHTML = (state.loaded ? todayHtml() : '') + (html ||
+    `<div class="empty">${!state.loaded ? '🧊 냉장고 여는 중…' : q ? `'${esc(q)}' 없어 😢<br><br><button class="put" data-n="${esc(q)}" onclick="quickAdd(this.dataset.n,true)">🛒 장바구니</button> <button class="put alt" data-n="${esc(q)}" onclick="quickAdd(this.dataset.n,false)">✨ 위시</button>` : '텅 비었어!'}</div>`);
 }
 
 function renderWish(cartMode){
@@ -359,6 +368,7 @@ function openEdit(id){
 }
 function saveEdit(id){
   const i = state.data.fridge.find(x=>x.id===id), n = nameVal(); if(!n) return;
+  (todayData().items.find(x => x.n===i.name) || {}).n = n;   // 이름 바꾸면 오늘의 재료도 따라감
   i.name = n; i.cats = [...picked]; closeSheet(); render();
   call('updateItem', 'fridge', id, {name:n, cats:picked});
 }
@@ -374,6 +384,52 @@ function eaten(id, dest){
   toast(dest==='cart' ? `🛒 ${i.name} 장바구니에 담았어` : dest==='wish' ? `✨ ${i.name} 위시에 담았어` : `🗑️ ${i.name} 삭제`);
   call(dest ? 'moveToWish' : 'removeItem', ...(dest ? [id, dest==='cart'] : ['fridge', id]));
 }
+/* ---------- 🍳 오늘의 재료 (첫 재료를 넣고 12시간 뒤 자동 초기화) ---------- */
+const TODAY_MS = 12 * 3600 * 1000;
+function todayData(){
+  const t = state.data.today;
+  return t && t.items && t.items.length && Date.now() - t.at < TODAY_MS ? t : { at:0, items:[] };
+}
+function todayHtml(){
+  const t = todayData(), fridge = state.data.fridge;
+  const pills = t.items.map(x => {
+    const f = fridge.find(i => i.name===x.n), k = ((f ? f.cats : x.c) || []).find(c => EMO[c]) || '기타';
+    return `<button class="pill" style="${catStyle(k)}" data-n="${esc(x.n)}" onclick="removeToday(this.dataset.n)">${EMO[k]||'📦'} ${esc(x.n)}<span class="x">✕</span></button>`;
+  }).join('');
+  const d = new Date(t.at + TODAY_MS), day = d.toDateString()===new Date().toDateString() ? '오늘' : '내일';
+  const hm = `${d.getHours()<12 ? '오전' : '오후'} ${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`;
+  return `<section class="sec today" id="today"><div class="sec-h"><h2>🍳 오늘의 재료 <span>${t.items.length||''}</span></h2>` +
+    (t.items.length ? `<button class="clear" onclick="clearToday()">초기화</button></div><div class="pills">${pills}</div><div class="until">⏱ ${day} ${hm}에 자동 초기화</div>`
+      : '</div><div class="hint">재료를 꾹 눌러서 여기로 끌어다 놔</div>') + '</section>';
+}
+function addToday(name){
+  const t = todayData();
+  if (t.items.some(x => x.n===name)) return toast(`${name} 이미 있어`);
+  const f = state.data.fridge.find(i => i.name===name), cats = f ? [...f.cats] : [];
+  state.data.today = { at: t.at || Date.now(), items: [...t.items, { n:name, c:cats }] };
+  toast(`🍳 ${name} 오늘의 재료에 넣었어`);
+  call('addToday', name, cats);
+}
+function removeToday(name){
+  const t = todayData();
+  state.data.today = { at:t.at, items:t.items.filter(x => x.n!==name) };
+  render(); toast(`${name} 오늘의 재료에서 뺐어`);
+  call('removeToday', name);
+}
+function clearToday(){
+  state.data.today = { at:0, items:[] };
+  render(); toast('🍳 오늘의 재료 초기화했어');
+  call('clearToday');
+}
+function expireToday(){   // 앱을 켜 둔 채 12시간이 지나도 비워지게
+  const t = state.data.today;
+  if (!t || !t.items.length || todayData().items.length || (pd && pd.active)) return;
+  state.data.today = { at:0, items:[] }; saveCache();
+  if (state.tab==='fridge') render();
+}
+setInterval(expireToday, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) expireToday(); });
+
 /* ---------- ⭐ 즐겨찾기 ---------- */
 function toggleFav(id){
   const i = state.data.fridge.find(x => x.id===id); if (!i) return;
@@ -510,10 +566,11 @@ function dragEnd(){
 /* ---------- 냉장고 재료 끌어서 옮기기 ---------- */
 // 터치: 꾹 누르고(0.3초) 끌기 / 마우스: 누른 채로 끌기
 let pd = null, pillSuppress = false;
-function pillDown(e, id){
+// copyOnly: '자주 먹는 것'에서 끌 때는 순서는 안 바꾸고 오늘의 재료로만 복사
+function pillDown(e, id, copyOnly){
   if (e.button) return;
   const el = e.currentTarget;
-  pd = { id, el, list: el.parentElement, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
+  pd = { id, el, copyOnly, list: el.parentElement, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
          mouse: e.pointerType === 'mouse', active: false, moved: false };
   if (!pd.mouse) pd.timer = setTimeout(() => pd && startPill(), 300);
 }
@@ -524,6 +581,8 @@ function startPill(){
   d.ghost.removeAttribute('onclick'); d.ghost.removeAttribute('onpointerdown');
   document.body.appendChild(d.ghost);
   d.el.classList.add('ph');
+  d.today = document.getElementById('today');   // 끄는 동안 화면 위에 고정
+  if (d.today) { d.today.style.top = document.querySelector('header').offsetHeight + 'px'; d.today.classList.add('float'); }
   movePill(d.x, d.y);
   if (navigator.vibrate) navigator.vibrate(12);
 }
@@ -531,8 +590,11 @@ function movePill(x, y){
   const d = pd;
   d.ghost.style.left = x + 'px'; d.ghost.style.top = y + 'px';
   const hit = document.elementFromPoint(x, y);
+  d.over = !!(d.today && hit && hit.closest && hit.closest('#today'));
+  if (d.today) d.today.classList.toggle('over', d.over);
+  if (d.over) return;
   const t = hit && hit.closest ? hit.closest('.pill') : null;
-  if (t && t !== d.el && t.parentElement === d.list) {
+  if (!d.copyOnly && t && t !== d.el && t.parentElement === d.list) {
     const r = t.getBoundingClientRect();
     const after = (y > r.bottom) || (y >= r.top && x > r.left + r.width / 2);
     d.list.insertBefore(d.el, after ? t.nextSibling : t);
@@ -541,12 +603,18 @@ function movePill(x, y){
   if (y < 110) window.scrollBy(0, -8);
   else if (y > window.innerHeight - 120) window.scrollBy(0, 8);
 }
-function endPill(){
+function endPill(ev){
   if (!pd) return;
   const d = pd; pd = null; clearTimeout(d.timer);
   if (!d.active) return;
   d.ghost.remove(); d.el.classList.remove('ph');
   pillSuppress = true; setTimeout(() => pillSuppress = false, 350);
+  if (d.today) d.today.classList.remove('float', 'over');
+  if (d.over) {   // 오늘의 재료로 복사 (냉장고 순서는 그대로)
+    const it = state.data.fridge.find(x => x.id===d.id);
+    if (ev && it) addToday(it.name);
+    return render();
+  }
   if (!d.moved) return;
   const secIds = [...d.list.querySelectorAll('.pill')].map(p => p.dataset.id);
   const arr = state.data.fridge, byId = Object.fromEntries(arr.map(i => [i.id, i]));
