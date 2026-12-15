@@ -31,8 +31,8 @@ input,textarea,select{font:inherit;color:inherit}
 #app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 
 header{display:flex;align-items:center;gap:6px;padding:10px 6px 8px 12px}
-h1{font-size:30px;font-weight:800;letter-spacing:-1px;margin:0;flex:1;white-space:nowrap;line-height:1.1}
-h1 small{font-size:15px;font-weight:600;color:var(--sub);letter-spacing:0;margin-left:6px}
+h1{font-size:25px;font-weight:800;letter-spacing:-.8px;margin:0;flex:1;white-space:nowrap;line-height:1.1}
+h1 small{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:0;margin-left:6px}
 .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--sub)}
 .ic:active{background:var(--soft)}
 .ic.spin svg{animation:spin 1s linear infinite}
@@ -121,7 +121,7 @@ main{flex:1;min-height:0;display:flex}
 .toast.on{transform:translate(-50%,0)}
 
 @media(min-width:900px){
-  header{padding:18px 28px 10px}h1{font-size:40px;letter-spacing:-1.6px;flex:none;min-width:230px}h1 small{font-size:18px}
+  header{padding:18px 28px 10px}h1{font-size:40px;letter-spacing:-1.6px;flex:none;min-width:258px}h1 small{font-size:18px}
   .sp{flex:1}.bar{position:absolute;right:28px;top:25px;padding:0}.tog{margin-left:0}
   header #reload,header #cfg{order:0}
   main{padding:0 28px 20px;gap:28px}
@@ -167,7 +167,7 @@ main{flex:1;min-height:0;display:flex}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const $ = s => document.querySelector(s), WD = '일월화수목금토';
+const $ = s => document.querySelector(s), WD = '일월화수목금토', MN = 'January February March April May June July August September October November December'.split(' ');
 // 구글 색 번호 → [칠, 선]. '' = 색을 따로 고르지 않은 일정
 const COL = {'':['#d3e2ff','#5b8def'],1:['#dcdcff','#8087e0'],2:['#c4efd2','#3fae73'],3:['#ead2fb','#a05bd0'],4:['#ffd1cf','#ea7169'],5:['#ffeb9a','#e0b000'],6:['#ffd3b0','#f08436'],7:['#bdedf5','#1ba5bd'],8:['#e0e2e6','#7b818c'],9:['#c3cffc','#4058c4'],10:['#bfe6c0','#2f8a4b'],11:['#ffc2c6','#d22f3c']};
 const CNAME = {1:'라벤더',2:'세이지',3:'포도',4:'플라밍고',5:'바나나',6:'귤',7:'공작',8:'흑연',9:'블루베리',10:'바질',11:'토마토'};
@@ -246,7 +246,7 @@ function render(){
   document.querySelectorAll('.bar .seg button').forEach(b => { b.classList.toggle('on', b.dataset.v === view); b.setAttribute('aria-pressed', b.dataset.v === view); });
   $('#rep').classList.toggle('on', hideR); $('#rep').textContent = hideR ? '반복 숨김' : '반복 숨기기'; $('#rep').setAttribute('aria-pressed', hideR);
   if (view === 'month'){
-    $('#title').innerHTML = `${d.getMonth()+1}월<small>${yr}</small>`;
+    $('#title').innerHTML = `${MN[d.getMonth()]}<small>${yr}</small>`;
     const [a, , n] = grid(m); let h = '<div class="wds">' + [...WD].map((w, i) => `<div class="${i ? i === 6 ? 'sa' : '' : 'su'}">${w}</div>`).join('') + '</div><div class="mon">';
     for (let i = 0; i < n; i++){
       const k = plus(a, i), o = onDay(k), red = o.hol.some(e => !e.n);
@@ -258,7 +258,7 @@ function render(){
     $('#side').innerHTML = dayHtml(sel);
   } else {
     const a = sunday(sel), b = plus(a, 6), x = D(a), y = D(b);
-    $('#title').innerHTML = `${x.getMonth()+1}월 ${x.getDate()}–${x.getMonth() === y.getMonth() ? '' : (y.getMonth()+1) + '월 '}${y.getDate()}일`;
+    $('#title').innerHTML = `${MN[x.getMonth()].slice(0,3)} ${x.getDate()}–${x.getMonth() === y.getMonth() ? '' : MN[y.getMonth()].slice(0,3) + ' '}${y.getDate()}`;
     let h = '<div class="wk">';
     for (let i = 0; i < 7; i++){ const k = plus(a, i), o = onDay(k);
       h += `<section class="wd${k === t ? ' now' : k < t ? ' past' : ''}"><button class="d" data-new="${k}" aria-label="${D(k).getDate()}일에 일정 추가"><b class="${o.hol.some(e => !e.n) ? 'su' : dcls(k)}">${D(k).getDate()}</b><em>${WD[i]}요일</em></button><div>${rows(k, o)}</div></section>`; }
