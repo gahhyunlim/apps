@@ -230,7 +230,7 @@ function onDay(k){
   const r = es.filter(e => !off.has(e.c) && (e.a ? e.s <= k && e.e > k : e.s.slice(0,10) === k || (e.s.slice(0,10) < k && e.e > k + 'T00:00')));
   return { hol: r.filter(e => calOf(e.c).hol), evs: r.filter(e => !calOf(e.c).hol && !(hideR && e.r)).sort((x, y) => (y.a||0) - (x.a||0) || oth(x) - oth(y) || x.s.localeCompare(y.s) || x.t.localeCompare(y.t)) };
 }
-const tm = (e, k) => e.a ? '종일' : e.s.slice(0,10) === k ? e.s.slice(11) : '~' + (e.e.slice(0,10) === k ? e.e.slice(11) : '계속');
+const tm = (e, k) => e.s.slice(0,10) === k ? e.s.slice(11) : '~' + (e.e.slice(0,10) === k ? e.e.slice(11) : '계속');
 const oth = e => !calOf(e.c).own, quiet = e => e.r || oth(e);   // 남의(구독) 캘린더 일정은 회색 선으로 조용히
 const sty = e => { const c = oth(e) ? COL[8] : COL[e.k || ''] || COL['']; return `--f:${c[0]};--b:${c[1]}`; };
 const rank = e => oth(e) ? 2 : e.r ? 1 : 0;
@@ -268,7 +268,7 @@ function render(){
 }
 function rows(k, o){
   const ready = months[k.slice(0,7)] || months[sel.slice(0,7)];
-  return o.hol.map(e => `<div class="hol">${esc(e.t)}</div>`).join('') + (o.evs.length ? '<div class="ls">' + o.evs.map(e => `<button class="li${quiet(e) ? ' r' : ''}" style="${sty(e)}" data-e="${ref(e)}"><time>${tm(e, k)}</time><span>${esc(e.t || '(제목 없음)')}${e.l ? `<small>${esc(e.l)}</small>` : ''}</span></button>`).join('') + '</div>' : `<div class="none">${ready ? '일정 없음' : '불러오는 중…'}</div>`);
+  return o.hol.map(e => `<div class="hol">${esc(e.t)}</div>`).join('') + (o.evs.length ? '<div class="ls">' + o.evs.map(e => `<button class="li${quiet(e) ? ' r' : ''}" style="${sty(e)}" data-e="${ref(e)}">${e.a ? '' : `<time>${tm(e, k)}</time>`}<span>${esc(e.t || '(제목 없음)')}${e.l ? `<small>${esc(e.l)}</small>` : ''}</span></button>`).join('') + '</div>' : `<div class="none">${ready ? '일정 없음' : '불러오는 중…'}</div>`);
 }
 function dayHtml(k){ const d = D(k); return `<div class="dh"><h2>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h2><button class="add" data-new="${k}">일정 추가</button></div>` + rows(k, onDay(k)); }
 function fit(){   // 칸에 안 들어가는 일정은 +n 으로
