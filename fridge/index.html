@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>냉장고</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4f7fb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="냉장고">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#fff; --ink:#1d2433; --sub:#7b8496; --line:#e6ebf2;
+    --accent:#3b82f6; --accent-soft:#e8f1fe; --danger:#e5484d;
+    --c-단백질:#fde3dc; --t-단백질:#b4432b;
+    --c-탄수:#fdf0cf;   --t-탄수:#97700b;
+    --c-야채:#dcf2dc;   --t-야채:#2f7a37;
+    --c-간식:#ece2fb;   --t-간식:#6b46b8;
+    --c-소스:#fbe5d2;   --t-소스:#a5571c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input{font:inherit}
+
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 85%,transparent);
+    padding:calc(14px + env(safe-area-inset-top)) 18px 10px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.5px}
+  .count{font-size:13px;color:var(--sub);margin-top:2px}
+  .sync{width:36px;height:36px;border-radius:12px;background:var(--card);box-shadow:0 1px 3px #0001;font-size:16px}
+  .sync.spin{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .search{margin-top:12px;display:flex;align-items:center;gap:8px;background:var(--card);
+    border-radius:14px;padding:10px 14px;box-shadow:0 1px 3px #0000000d}
+  .search input{border:0;outline:0;flex:1;font-size:15px;background:none}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin:10px -18px 0;padding:0 18px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;padding:7px 12px;border-radius:999px;background:var(--card);font-size:13px;font-weight:600;
+    color:var(--sub);box-shadow:0 1px 2px #0000000d}
+  .chip.on{background:var(--ink);color:#fff}
+  .chip b{font-weight:700;opacity:.6;margin-left:3px}
+
+  main{padding:4px 18px}
+  .sec.fav{box-shadow:0 0 0 1.5px #f3cf5a inset,0 1px 3px #0000000a}
+  .pill.out{background:#eef1f5;color:#9aa3b2}
+  .sec{background:var(--card);border-radius:18px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:0 1px 3px #0000000a}
+  .sec h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+  .sec h2 span{color:var(--sub);font-weight:600;font-size:13px}
+  .pills{display:flex;flex-wrap:wrap;gap:7px}
+  .pill{padding:8px 12px;border-radius:12px;font-size:14px;font-weight:600;transition:transform .1s}
+  .pill:active{transform:scale(.95)}
+  .empty{color:var(--sub);font-size:14px;text-align:center;padding:40px 0}
+
+  /* 위시 */
+  .quick{display:flex;gap:8px;margin-bottom:12px}
+  .quick input{flex:1;border:0;outline:0;background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px;
+    box-shadow:0 1px 3px #0000000d}
+  .quick button{background:var(--ink);color:#fff;border-radius:14px;padding:0 16px;font-weight:700}
+  .row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .check{width:24px;height:24px;border-radius:50%;border:2px solid #c9d1dd;flex:none;display:grid;place-items:center;font-size:13px;color:#fff}
+  .row.done .check{background:var(--accent);border-color:var(--accent)}
+  .row .nm{flex:1;font-size:15px;font-weight:600}
+  .row.done .nm{color:var(--sub);text-decoration:line-through}
+  .tag{font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;margin-left:5px;vertical-align:2px}
+  .put{font-size:12px;font-weight:700;padding:7px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);flex:none}
+  .sec-h{display:flex;justify-content:space-between;align-items:center}
+  .clear{font-size:12px;color:var(--danger);font-weight:700;padding:4px}
+  .put.alt{background:#f1ecfb;color:#6b46b8}
+  .row .put + .put{margin-left:-4px}
+
+  /* 냉장고 재료 끌어서 옮기기 */
+  .pill{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  .pill.ph{opacity:.25}
+  .pill.ghost{position:fixed;z-index:30;pointer-events:none;margin:0;transform:translate(-50%,-50%) scale(1.12);
+    box-shadow:0 10px 24px #00000033;transition:none}
+
+  /* 위시 순서 끌기 */
+  .row{background:var(--card)}
+  .handle{flex:none;width:26px;height:34px;margin-left:-6px;display:grid;place-items:center;color:#b6bfcc;font-size:18px;
+    touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .row.dragging{position:relative;z-index:3;border-radius:12px;border-bottom-color:transparent;box-shadow:0 8px 24px #0000002a}
+  .row.dragging .handle{color:var(--accent);cursor:grabbing}
+
+  /* 하단 탭 */
+  nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;
+    background:#ffffffee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-radius:22px;display:flex;padding:6px;box-shadow:0 6px 24px #0000001f}
+  nav button{flex:1;padding:10px 0;border-radius:16px;font-weight:700;font-size:14px;color:var(--sub)}
+  nav button.on{background:var(--ink);color:#fff}
+  .fab{position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:6;width:54px;height:54px;
+    border-radius:18px;background:var(--accent);color:#fff;font-size:28px;box-shadow:0 6px 18px #3b82f666}
+
+  /* 바텀시트 */
+  .dim{position:fixed;inset:0;background:#0006;z-index:10;opacity:0;pointer-events:none;transition:.2s}
+  .dim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:24px 24px 0 0;
+    padding:10px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease}
+  .sheet.on{transform:none}
+  .grab{width:40px;height:5px;border-radius:3px;background:#d9dee6;margin:0 auto 14px}
+  .sheet h3{margin:0 0 14px;font-size:18px}
+  .field{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;outline:0}
+  .field:focus{border-color:var(--accent)}
+  .lbl{font-size:12px;font-weight:700;color:var(--sub);margin:16px 0 8px}
+  .cats{display:flex;flex-wrap:wrap;gap:8px}
+  .cat{padding:9px 13px;border-radius:12px;font-weight:700;font-size:14px;border:2px solid transparent;opacity:.45}
+  .cat.on{opacity:1;border-color:currentColor}
+  .acts{display:grid;gap:8px;margin-top:20px}
+  .btn{padding:14px;border-radius:14px;font-weight:700;font-size:15px}
+  .btn.main{background:var(--ink);color:#fff}
+  .btn.soft{background:var(--accent-soft);color:var(--accent)}
+  .btn.warn{background:#fdecec;color:var(--danger)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-80px);
+    background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:20;
+    transition:transform .25s;white-space:nowrap}
+  .toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div>
+      <h1 id="title">✅ 냉장고</h1>
+      <div class="count" id="count">불러오는 중…</div>
+    </div>
+    <button class="sync" id="sync" onclick="load()">↻</button>
+  </div>
+  <div id="fridgeBar">
+    <div class="search"><span>🔍</span><input id="q" placeholder="뭐 있더라?" oninput="state.q=this.value;render()"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<button class="fab" id="fab" onclick="openAdd()">＋</button>
+
+<nav>
+  <button id="t-fridge" class="on" onclick="setTab('fridge')">🧊 냉장고</button>
+  <button id="t-wish" onclick="setTab('wish')">✨ 위시리스트</button>
+  <button id="t-cart" onclick="setTab('cart')">🛒 장바구니</button>
+</nav>
+
+<div class="dim" id="dim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = [
+  {k:'단백질', e:'🍗'}, {k:'탄수', e:'🍚'}, {k:'야채', e:'🥕'}, {k:'간식', e:'🍟'}, {k:'소스', e:'🥫'}
+];
+const EMO = Object.fromEntries(CATS.map(c => [c.k, c.e]));
+const state = { tab:'fridge', filter:'전체', q:'', data:{fridge:[], wish:[]}, loaded:false };
+
+/* ---------- 서버 통신 ---------- */
+/* 화면 먼저 띄우기: 지난 데이터를 저장해 두고 바로 보여준 뒤, 서버 응답으로 조용히 갱신 */
+const CACHE_KEY = 'fridge_cache_v2';
+let pending = 0;
+function saveCache(){ try { localStorage.setItem(CACHE_KEY, JSON.stringify(state.data)); } catch(_) {} }
+function loadCache(){
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (c && Array.isArray(c.fridge) && Array.isArray(c.wish)) { state.data = c; state.loaded = true; }
+  } catch(_) {}
+}
+// ── GitHub Pages 버전: Apps Script API로 호출 (비밀번호는 투두앱과 공용, 기기에 한 번만 저장) ──
+const API_URL = 'https://script.google.com/macros/s/AKfycbxC3qNJ36E7Cfp6EkqMQRpNyQkgXGEB-V6FuYXqmkXfhLJhJuKyp-IqE_CCt0oqV1G4/exec';
+let pwBad = false;
+function getPw(){
+  let v = null;
+  try { v = localStorage.getItem('ck_pw'); } catch(_) {}
+  if (!v) {
+    v = (prompt('비밀번호를 입력하세요 (처음 한 번만)') || '').trim();
+    if (!v) throw new Error('비밀번호가 필요해요');
+    try { localStorage.setItem('ck_pw', v); } catch(_) {}
+  }
+  return v;
+}
+async function api(fn, args){
+  const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({t:getPw(), fn, a:args}) });
+  const j = await r.json();
+  if (j.ok) return j.r;
+  if (j.e === 'AUTH' && !pwBad) {
+    pwBad = true;
+    try { localStorage.removeItem('ck_pw'); } catch(_) {}
+    setTimeout(() => { alert('비밀번호가 틀렸어요. 다시 입력해 주세요.'); location.reload(); }, 50);
+  }
+  throw new Error(j.e);
+}
+function call(fn, ...args){
+  const s = document.getElementById('sync'); s.classList.add('spin');
+  pending++;
+  api(fn, args).then(d => {
+      pending--;
+      if (pending > 0) return; // 아직 저장 중인 게 있으면 화면을 되돌리지 않음
+      s.classList.remove('spin');
+      state.data = d; state.loaded = true; saveCache();
+      if (drag || (pd && pd.active)) return; // 끌기 중엔 다시 그리지 않음
+      render();
+    }, e => {
+      pending--;
+      if (pending <= 0) s.classList.remove('spin');
+      toast('⚠️ 저장 실패 — 새로고침 해줘'); console.error(e);
+    });
+}
+function load(){ call('getData'); }
+
+/* ---------- 렌더 ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function catStyle(k){ return `background:var(--c-${k},#eef1f5);color:var(--t-${k},#555)`; }
+
+function setTab(t){
+  state.tab = t;
+  ['fridge','wish','cart'].forEach(k => document.getElementById('t-'+k).classList.toggle('on', t===k));
+  document.getElementById('fridgeBar').style.display = t==='fridge' ? '' : 'none';
+  document.getElementById('fab').style.display = t==='fridge' ? '' : 'none';
+  document.getElementById('title').textContent = {fridge:'✅ 냉장고', wish:'✨ 위시리스트', cart:'🛒 장바구니'}[t];
+  window.scrollTo(0,0); render();
+}
+
+function render(){
+  const {fridge, wish} = state.data;
+  const cart = wish.filter(w => w.cart), wl = wish.filter(w => !w.cart);
+  const left = cart.filter(w => !w.done).length;
+  document.getElementById('count').textContent = !state.loaded ? '불러오는 중…'
+    : state.tab==='fridge' ? `재료 ${fridge.length}개 · 장바구니 ${left}개`
+    : state.tab==='wish' ? `위시 ${wl.length}개`
+    : `살 것 ${left}개 · 장본 거 ${cart.length-left}개`;
+  state.tab==='fridge' ? renderFridge() : renderWish(state.tab==='cart');
+}
+function renderFridge(){
+  const items = state.data.fridge;
+  const q = state.q.trim();
+  const chips = ['전체', ...CATS.map(c=>c.k)].map(k => {
+    const n = k==='전체' ? items.length : items.filter(i => i.cats.includes(k)).length;
+    return `<button class="chip ${state.filter===k?'on':''}" onclick="state.filter='${k}';render()">${EMO[k]||''}${k}<b>${n}</b></button>`;
+  }).join('');
+  document.getElementById('chips').innerHTML = chips;
+
+  const shown = items.filter(i => !q || i.name.includes(q));
+  const groups = [...CATS.map(c=>c.k), '기타'].filter(k => state.filter==='전체' || state.filter===k);
+  let html = '';
+  // ⭐ 자주 먹는 것 — 맨 위에 모아 보기 (다 떨어진 건 흐리게)
+  const favs = state.data.favs || [];
+  if (state.filter==='전체' && favs.length){
+    const inF = favs.map(n => items.find(i => i.name===n)).filter(i => i && (!q || i.name.includes(q)));
+    const outF = favs.filter(n => !items.some(i => i.name===n) && (!q || n.includes(q)));
+    if (inF.length || outF.length) html += `<section class="sec fav"><h2>⭐ 자주 먹는 것 <span>${inF.length}</span></h2><div class="pills">` +
+      inF.map(i => { const k = i.cats.find(c => EMO[c]) || '기타'; return `<button class="pill" style="${catStyle(k)}" onclick="openEdit('${i.id}')">${EMO[k]||'📦'} ${esc(i.name)}</button>`; }).join('') +
+      outF.map(n => `<button class="pill out" data-n="${esc(n)}" onclick="openFavOut(this.dataset.n)">${esc(n)} · 없음</button>`).join('') + `</div></section>`;
+  }
+  groups.forEach(k => {
+    const list = shown.filter(i => k==='기타'
+      ? !i.cats.some(c => EMO[c]) : i.cats.includes(k));
+    if (!list.length) return;
+    html += `<section class="sec"><h2>${EMO[k]||'📦'} ${k} <span>${list.length}</span></h2><div class="pills">` +
+      list.map(i => `<button class="pill" data-id="${i.id}" style="${catStyle(k)}" onpointerdown="pillDown(event,'${i.id}')" oncontextmenu="return false" onclick="if(!pillSuppress)openEdit('${i.id}')">${favs.includes(i.name)?'⭐ ':''}${esc(i.name)}</button>`).join('') +
+      `</div></section>`;
+  });
+  document.getElementById('main').innerHTML = html ||
+    `<div class="empty">${!state.loaded ? '🧊 냉장고 여는 중…' : q ? `'${esc(q)}' 없어 😢<br><br><button class="put" data-n="${esc(q)}" onclick="quickAdd(this.dataset.n,true)">🛒 장바구니</button> <button class="put alt" data-n="${esc(q)}" onclick="quickAdd(this.dataset.n,false)">✨ 위시</button>` : '텅 비었어!'}</div>`;
+}
+
+function renderWish(cartMode){
+  const all = state.data.wish.filter(i => !!i.cart === cartMode);
+  const todo = cartMode ? all.filter(i => !i.done) : all;
+  const done = cartMode ? all.filter(i => i.done) : [];
+  const row = (i, drag) => `<div class="row ${i.done?'done':''}" data-id="${i.id}">
+      ${drag ? `<span class="handle" onpointerdown="dragStart(event,'${i.id}')" onpointermove="dragMove(event)" onpointerup="dragEnd(event)" onpointercancel="dragEnd(event)">⠿</span>` : ''}
+      ${cartMode ? `<button class="check" onclick="toggleWish('${i.id}')">${i.done?'✓':''}</button>` : ''}
+      <div class="nm" onclick="openWishEdit('${i.id}')">${esc(i.name)}${i.cats.map(c=>`<span class="tag" style="${catStyle(c)}">${EMO[c]||''}${c}</span>`).join('')}</div>
+      ${cartMode
+        ? `<button class="put alt" onclick="toCart('${i.id}',false)">✨ 위시로</button><button class="put" onclick="openPut('${i.id}')">🧊 넣기</button>`
+        : `<button class="put" onclick="toCart('${i.id}',true)">🛒 담기</button>`}
+    </div>`;
+  const empty = !state.loaded ? '불러오는 중…' : cartMode ? (done.length ? '다 샀다! 🎉' : '장바구니 비었어') : '위시 비었어';
+  document.getElementById('main').innerHTML = `
+    <div class="quick">
+      <input id="wq" placeholder="${cartMode ? '살 거 추가' : '사고 싶은 거 추가'}" enterkeyhint="done" onkeydown="if(event.key==='Enter')addWish()">
+      <button onclick="addWish()">추가</button>
+    </div>
+    <section class="sec" id="todoList">${todo.length ? todo.map(i => row(i, true)).join('') : `<div class="empty">${empty}</div>`}</section>
+    ${done.length ? `<section class="sec"><div class="sec-h"><h2>✔️ 장본 거 <span>${done.length}</span></h2>
+      <button class="clear" onclick="clearDone()">비우기</button></div>${done.map(i => row(i, false)).join('')}</section>` : ''}`;
+}
+/* ---------- 바텀시트 ---------- */
+let picked = [];
+function catPicker(){
+  return `<div class="lbl">카테고리 (여러 개 가능)</div><div class="cats">` + CATS.map(c =>
+    `<button class="cat ${picked.includes(c.k)?'on':''}" style="${catStyle(c.k)}" onclick="togglePick('${c.k}',this)">${c.e} ${c.k}</button>`).join('') + `</div>`;
+}
+function togglePick(k, el){
+  picked = picked.includes(k) ? picked.filter(x=>x!==k) : [...picked, k];
+  el.classList.toggle('on');
+}
+function openSheet(html){
+  document.getElementById('sheet').innerHTML = `<div class="grab"></div>` + html;
+  document.getElementById('dim').classList.add('on');
+  document.getElementById('sheet').classList.add('on');
+}
+function closeSheet(){
+  document.getElementById('dim').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+  document.activeElement && document.activeElement.blur();
+}
+function nameVal(){ return document.getElementById('nm').value.trim(); }
+
+function openAdd(){
+  picked = state.filter!=='전체' ? [state.filter] : [];
+  openSheet(`<h3>🧊 냉장고에 넣기</h3>
+    <input class="field" id="nm" placeholder="뭐 샀어?" value="${esc(state.q)}">
+    ${catPicker()}
+    <div class="acts"><button class="btn main" onclick="saveAdd()">넣기</button></div>`);
+}
+function saveAdd(){
+  const n = nameVal(); if (!n) return toast('이름 써줘!');
+  state.data.fridge.push({id:'tmp'+Date.now(), name:n, cats:[...picked]});
+  state.q=''; document.getElementById('q').value='';
+  closeSheet(); render(); toast(`🧊 ${n} 넣었어`);
+  call('addItem', 'fridge', n, picked);
+}
+
+function openEdit(id){
+  const i = state.data.fridge.find(x=>x.id===id); if(!i) return;
+  picked = [...i.cats];
+  openSheet(`<h3>${esc(i.name)}</h3>
+    <input class="field" id="nm" value="${esc(i.name)}">
+    ${catPicker()}
+    <div class="acts">
+      <button class="btn main" onclick="saveEdit('${id}')">저장</button>
+      <button class="btn soft" onclick="toggleFav('${id}')">${(state.data.favs||[]).includes(i.name) ? '⭐ 즐겨찾기 해제' : '☆ 자주 먹는 것에 추가'}</button>
+      <div class="lbl" style="margin:6px 0 0">😋 다 먹음 →</div>
+      <div class="two">
+        <button class="btn soft" onclick="eaten('${id}','cart')">🛒 장바구니</button>
+        <button class="btn soft" onclick="eaten('${id}','wish')">✨ 위시리스트</button>
+      </div>
+      <button class="btn warn" onclick="eaten('${id}',null)">🗑️ 그냥 삭제</button>
+    </div>
+    ${i.date?`<div class="lbl" style="text-align:center;margin-top:14px">${i.date} 추가</div>`:''}`);
+}
+function saveEdit(id){
+  const i = state.data.fridge.find(x=>x.id===id), n = nameVal(); if(!n) return;
+  i.name = n; i.cats = [...picked]; closeSheet(); render();
+  call('updateItem', 'fridge', id, {name:n, cats:picked});
+}
+function eaten(id, dest){
+  const i = state.data.fridge.find(x=>x.id===id);
+  state.data.fridge = state.data.fridge.filter(x=>x.id!==id);
+  if (dest) {
+    const ex = state.data.wish.find(w => w.name===i.name);
+    if (ex) { ex.done = false; ex.cart = dest==='cart'; }
+    else state.data.wish.unshift({id:'tmp'+Date.now(), name:i.name, cats:i.cats, done:false, cart:dest==='cart'});
+  }
+  closeSheet(); render();
+  toast(dest==='cart' ? `🛒 ${i.name} 장바구니에 담았어` : dest==='wish' ? `✨ ${i.name} 위시에 담았어` : `🗑️ ${i.name} 삭제`);
+  call(dest ? 'moveToWish' : 'removeItem', ...(dest ? [id, dest==='cart'] : ['fridge', id]));
+}
+/* ---------- ⭐ 즐겨찾기 ---------- */
+function toggleFav(id){
+  const i = state.data.fridge.find(x => x.id===id); if (!i) return;
+  const f = state.data.favs || [], on = !f.includes(i.name);
+  state.data.favs = on ? [...f, i.name] : f.filter(n => n!==i.name);
+  closeSheet(); render(); toast(on ? `⭐ ${i.name} 자주 먹는 것에 추가` : `${i.name} 즐겨찾기 해제`);
+  call('setFav', i.name, on);
+}
+function openFavOut(n){
+  const ex = state.data.wish.find(w => w.name===n && !w.done);
+  const btns = ex && ex.cart ? '<div class="lbl" style="text-align:center">🛒 이미 장바구니에 있어</div>'
+    : ex ? `<div class="lbl" style="text-align:center">✨ 위시에 있어</div><button class="btn main" onclick="closeSheet();toCart('${ex.id}',true)">🛒 장바구니로 옮기기</button>`
+    : `<div class="two"><button class="btn main" data-n="${esc(n)}" onclick="closeSheet();quickAdd(this.dataset.n,true)">🛒 장바구니</button>
+       <button class="btn soft" data-n="${esc(n)}" onclick="closeSheet();quickAdd(this.dataset.n,false)">✨ 위시리스트</button></div>`;
+  openSheet(`<h3>⭐ ${esc(n)}</h3><div style="color:var(--sub);font-size:14px">냉장고에 없어 (다 먹음)</div>
+    <div class="acts">${btns}<button class="btn warn" data-n="${esc(n)}" onclick="unFav(this.dataset.n)">즐겨찾기 해제</button></div>`);
+}
+function unFav(n){
+  state.data.favs = (state.data.favs||[]).filter(x => x!==n);
+  closeSheet(); render(); toast(`${n} 즐겨찾기 해제`);
+  call('setFav', n, false);
+}
+
+/* ---------- 위시 동작 ---------- */
+function addWish(){
+  const el = document.getElementById('wq'), n = el.value.trim(); if(!n) return;
+  const cart = state.tab==='cart';
+  state.data.wish.unshift({id:'tmp'+Date.now(), name:n, cats:[], done:false, cart});
+  render(); document.getElementById('wq').focus();
+  call('addItem', 'wish', n, [], cart);
+}
+function quickAdd(n, cart){
+  state.q=''; document.getElementById('q').value='';
+  state.data.wish.unshift({id:'tmp'+Date.now(), name:n, cats:[], done:false, cart:!!cart});
+  toast(cart ? `🛒 ${n} 장바구니에 담았어` : `✨ ${n} 위시에 담았어`); render();
+  call('addItem', 'wish', n, [], !!cart);
+}
+function toCart(id, on){
+  const i = state.data.wish.find(x=>x.id===id); if(!i) return;
+  state.data.wish = [{...i, cart:on, done:false}, ...state.data.wish.filter(x=>x.id!==id)];
+  render(); toast(on ? `🛒 ${i.name} 장바구니로` : `✨ ${i.name} 위시로`);
+  call('setCart', id, on);
+}
+function toggleWish(id){
+  const i = state.data.wish.find(x=>x.id===id); i.done = !i.done; render();
+  call('updateItem', 'wish', id, {done:i.done});
+}
+function openPut(id){
+  const i = state.data.wish.find(x=>x.id===id);
+  picked = [...i.cats];
+  openSheet(`<h3>🧊 ${esc(i.name)} 냉장고에 넣기</h3>
+    <div style="color:var(--sub);font-size:14px">어디 칸에 넣을까?</div>
+    ${catPicker()}
+    <div class="acts"><button class="btn main" onclick="put('${id}')">넣기</button></div>`);
+}
+function put(id){
+  const i = state.data.wish.find(x=>x.id===id);
+  state.data.wish = state.data.wish.filter(x=>x.id!==id);
+  state.data.fridge.push({id:'tmp'+Date.now(), name:i.name, cats:[...picked]});
+  closeSheet(); render(); toast(`🧊 ${i.name} 냉장고로!`);
+  call('moveToFridge', id, picked);
+}
+function openWishEdit(id){
+  const i = state.data.wish.find(x=>x.id===id);
+  picked = [...i.cats];
+  openSheet(`<h3>🛒 위시 수정</h3>
+    <input class="field" id="nm" value="${esc(i.name)}">
+    ${catPicker()}
+    <div class="acts"><button class="btn main" onclick="saveWish('${id}')">저장</button>
+      <button class="btn warn" onclick="delWish('${id}')">🗑️ 삭제</button></div>`);
+}
+function saveWish(id){
+  const i = state.data.wish.find(x=>x.id===id), n = nameVal(); if(!n) return;
+  i.name = n; i.cats = [...picked]; closeSheet(); render();
+  call('updateItem', 'wish', id, {name:n, cats:picked});
+}
+function delWish(id){
+  state.data.wish = state.data.wish.filter(x=>x.id!==id); closeSheet(); render();
+  call('removeItem', 'wish', id);
+}
+function clearDone(){
+  if(!confirm('장본 거 목록 비울까?')) return;
+  state.data.wish = state.data.wish.filter(x=>!x.done); render();
+  call('clearDone');
+}
+
+/* ---------- 위시 순서 끌어서 바꾸기 ---------- */
+let drag = null;
+function dragStart(e, id){
+  e.preventDefault();
+  const row = e.currentTarget.closest('.row');
+  drag = { id, row, list: row.parentElement, startY: e.clientY, moved: false };
+  row.classList.add('dragging');
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_) {}
+  if (navigator.vibrate) navigator.vibrate(10);
+}
+function dragMove(e){
+  if (!drag) return;
+  e.preventDefault();
+  const rows = [...drag.list.querySelectorAll('.row')];
+  const idx = rows.indexOf(drag.row);
+  drag.row.style.transform = `translateY(${e.clientY - drag.startY}px)`;
+  const r = drag.row.getBoundingClientRect(), mid = r.top + r.height / 2;
+  const prev = rows[idx - 1], next = rows[idx + 1];
+  if (next) {
+    const nr = next.getBoundingClientRect();
+    if (mid > nr.top + nr.height / 2) { drag.list.insertBefore(next, drag.row); drag.startY += nr.height; drag.moved = true; }
+  }
+  if (prev) {
+    const pr = prev.getBoundingClientRect();
+    if (mid < pr.top + pr.height / 2) { drag.list.insertBefore(drag.row, prev); drag.startY -= pr.height; drag.moved = true; }
+  }
+  drag.row.style.transform = `translateY(${e.clientY - drag.startY}px)`;
+  // 화면 끝에 가면 자동 스크롤
+  if (e.clientY < 90) window.scrollBy(0, -8);
+  else if (e.clientY > window.innerHeight - 110) window.scrollBy(0, 8);
+}
+function dragEnd(){
+  if (!drag) return;
+  const d = drag; drag = null;
+  d.row.classList.remove('dragging'); d.row.style.transform = '';
+  if (!d.moved) return;
+  const order = [...d.list.querySelectorAll('.row')].map(el => el.dataset.id);
+  const arr = state.data.wish, byId = Object.fromEntries(arr.map(w => [w.id, w]));
+  const inL = new Set(order), slots = [];
+  arr.forEach((it, idx) => { if (inL.has(it.id)) slots.push(idx); });
+  const next = arr.slice();
+  slots.forEach((pos, k) => { next[pos] = byId[order[k]]; });
+  state.data.wish = next;
+  render();
+  call('reorderWish', next.map(w => w.id));
+}
+
+/* ---------- 냉장고 재료 끌어서 옮기기 ---------- */
+// 터치: 꾹 누르고(0.3초) 끌기 / 마우스: 누른 채로 끌기
+let pd = null, pillSuppress = false;
+function pillDown(e, id){
+  if (e.button) return;
+  const el = e.currentTarget;
+  pd = { id, el, list: el.parentElement, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
+         mouse: e.pointerType === 'mouse', active: false, moved: false };
+  if (!pd.mouse) pd.timer = setTimeout(() => pd && startPill(), 300);
+}
+function startPill(){
+  const d = pd; d.active = true; clearTimeout(d.timer);
+  d.ghost = d.el.cloneNode(true);
+  d.ghost.classList.add('ghost');
+  d.ghost.removeAttribute('onclick'); d.ghost.removeAttribute('onpointerdown');
+  document.body.appendChild(d.ghost);
+  d.el.classList.add('ph');
+  movePill(d.x, d.y);
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+function movePill(x, y){
+  const d = pd;
+  d.ghost.style.left = x + 'px'; d.ghost.style.top = y + 'px';
+  const hit = document.elementFromPoint(x, y);
+  const t = hit && hit.closest ? hit.closest('.pill') : null;
+  if (t && t !== d.el && t.parentElement === d.list) {
+    const r = t.getBoundingClientRect();
+    const after = (y > r.bottom) || (y >= r.top && x > r.left + r.width / 2);
+    d.list.insertBefore(d.el, after ? t.nextSibling : t);
+    d.moved = true;
+  }
+  if (y < 110) window.scrollBy(0, -8);
+  else if (y > window.innerHeight - 120) window.scrollBy(0, 8);
+}
+function endPill(){
+  if (!pd) return;
+  const d = pd; pd = null; clearTimeout(d.timer);
+  if (!d.active) return;
+  d.ghost.remove(); d.el.classList.remove('ph');
+  pillSuppress = true; setTimeout(() => pillSuppress = false, 350);
+  if (!d.moved) return;
+  const secIds = [...d.list.querySelectorAll('.pill')].map(p => p.dataset.id);
+  const arr = state.data.fridge, byId = Object.fromEntries(arr.map(i => [i.id, i]));
+  const inSec = new Set(secIds), slots = [];
+  arr.forEach((it, idx) => { if (inSec.has(it.id)) slots.push(idx); });
+  const next = arr.slice();
+  slots.forEach((pos, k) => { next[pos] = byId[secIds[k]]; });
+  state.data.fridge = next;
+  render();
+  call('reorderFridge', next.map(i => i.id));
+}
+document.addEventListener('pointermove', e => {
+  if (!pd) return;
+  pd.x = e.clientX; pd.y = e.clientY;
+  if (!pd.active) {
+    if (Math.hypot(e.clientX - pd.x0, e.clientY - pd.y0) > 8) {
+      if (pd.mouse) startPill(); else { clearTimeout(pd.timer); pd = null; } // 터치로 바로 움직이면 스크롤
+    }
+    return;
+  }
+  e.preventDefault();
+  movePill(e.clientX, e.clientY);
+}, { passive: false });
+document.addEventListener('touchmove', e => { if (pd && pd.active) e.preventDefault(); }, { passive: false });
+document.addEventListener('pointerup', endPill);
+document.addEventListener('pointercancel', () => { if (pd && !pd.active) { clearTimeout(pd.timer); pd = null; } else endPill(); });
+
+let tt;
+function toast(m){
+  const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 1800);
+}
+
+loadCache(); render(); load();
+</script>
+</body>
+</html>
