@@ -30,7 +30,7 @@ input,textarea,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 #app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 
-header{display:flex;align-items:center;gap:6px;padding:10px 12px 8px 16px}
+header{display:flex;align-items:center;gap:6px;padding:10px 6px 8px 12px}
 h1{font-size:30px;font-weight:800;letter-spacing:-1px;margin:0;flex:1;white-space:nowrap;line-height:1.1}
 h1 small{font-size:15px;font-weight:600;color:var(--sub);letter-spacing:0;margin-left:6px}
 .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--sub)}
@@ -38,12 +38,12 @@ h1 small{font-size:15px;font-weight:600;color:var(--sub);letter-spacing:0;margin
 .ic.spin svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tod{height:34px;padding:0 13px;border-radius:8px;background:var(--mark);font-weight:700;font-size:14px}
-.bar{display:flex;gap:8px;align-items:center;padding:0 16px 8px}
+.bar{display:flex;gap:4px;align-items:center;padding:0 6px 8px 12px}
 .seg{display:flex;background:var(--soft);border-radius:6px;padding:2px}
-.seg button{height:26px;padding:0 18px;border-radius:5px;font-size:14px;font-weight:700;color:var(--sub)}
+.seg button{height:26px;padding:0 10px;border-radius:5px;font-size:13px;font-weight:700;color:var(--sub)}
 .seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
-.bar .ic{height:30px}
-.tog{margin-left:auto;height:30px;padding:0 12px;border-radius:6px;font-size:13.5px;font-weight:600;color:var(--sub);border:1.5px solid var(--line)}
+.bar .ic{width:32px;height:30px}
+.tog{margin-left:auto;height:30px;padding:0 8px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--sub);border:1.5px solid var(--line)}
 .tog.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
 main{flex:1;min-height:0;display:flex}
