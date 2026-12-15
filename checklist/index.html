@@ -87,7 +87,6 @@ details.arch .list{margin-top:8px;opacity:.85}
 .empty{padding:60px 20px;text-align:center;color:var(--mute)}
 .loading{padding:80px 0;text-align:center;color:var(--mute)}
 /* 시트에서 최신 내용 불러오는 동안: 화면 흐리게 + 안내 표시 */
-#main{transition:opacity .2s}
 body.stale.lock #main{opacity:.35;pointer-events:none}   /* 저장된 화면에 오늘 칸이 없을 때만 전체 잠금 */
 body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 옛 글 위에 덮어쓰지 않게 글 칸만 잠깐 잠금 */
 #syncbar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;font-size:13px;padding:7px 14px;border-radius:99px;display:none;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}
