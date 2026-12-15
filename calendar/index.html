@@ -206,7 +206,7 @@ async function load(m, force){
   if (flying[m] === gen || (!force && fresh[m] && Date.now() - fresh[m] < 60000)) return;
   const g = flying[m] = gen; spin(1);
   try {
-    const [a, b] = grid(m), r = await api('getCal', a, b);
+    const [a, b] = grid(m), r = await api('getCal', a, b).catch(e => { if (pwBad || /비밀번호/.test(e.message)) throw e; return api('getCal', a, b); });   // 한 번 실패하면 다시 시도
     if (g !== gen) return;              // 그사이 저장이 있었으면 옛 응답은 버림
     const same = JSON.stringify(months[m]) === JSON.stringify(r.events) && JSON.stringify(cals) === JSON.stringify(r.cals);
     months[m] = r.events; cals = r.cals; fresh[m] = Date.now();
@@ -228,10 +228,12 @@ function onDay(k){
   const src = months[sel.slice(0,7)], inSel = (() => { const [a,b] = grid(sel.slice(0,7)); return k >= a && k < b; })();
   const es = (inSel && src) || months[k.slice(0,7)] || [];
   const r = es.filter(e => !off.has(e.c) && (e.a ? e.s <= k && e.e > k : e.s.slice(0,10) === k || (e.s.slice(0,10) < k && e.e > k + 'T00:00')));
-  return { hol: r.filter(e => calOf(e.c).hol), evs: r.filter(e => !calOf(e.c).hol && !(hideR && e.r)).sort((x, y) => (y.a||0) - (x.a||0) || x.s.localeCompare(y.s) || x.t.localeCompare(y.t)) };
+  return { hol: r.filter(e => calOf(e.c).hol), evs: r.filter(e => !calOf(e.c).hol && !(hideR && e.r)).sort((x, y) => (y.a||0) - (x.a||0) || oth(x) - oth(y) || x.s.localeCompare(y.s) || x.t.localeCompare(y.t)) };
 }
 const tm = (e, k) => e.a ? '종일' : e.s.slice(0,10) === k ? e.s.slice(11) : '~' + (e.e.slice(0,10) === k ? e.e.slice(11) : '계속');
-const sty = e => { const c = COL[e.k || ''] || COL['']; return `--f:${c[0]};--b:${c[1]}`; };
+const oth = e => !calOf(e.c).own, quiet = e => e.r || oth(e);   // 남의(구독) 캘린더 일정은 회색 선으로 조용히
+const sty = e => { const c = oth(e) ? COL[8] : COL[e.k || ''] || COL['']; return `--f:${c[0]};--b:${c[1]}`; };
+const rank = e => oth(e) ? 2 : e.r ? 1 : 0;
 const ref = e => list.push(e) - 1;
 const dcls = k => ['su','','','','','','sa'][D(k).getDay()];
 
@@ -246,9 +248,9 @@ function render(){
     const [a, , n] = grid(m); let h = '<div class="wds">' + [...WD].map((w, i) => `<div class="${i ? i === 6 ? 'sa' : '' : 'su'}">${w}</div>`).join('') + '</div><div class="mon">';
     for (let i = 0; i < n; i++){
       const k = plus(a, i), o = onDay(k), red = o.hol.some(e => !e.n);
-      const ev = o.evs.slice().sort((x, y) => (x.r||0) - (y.r||0));   // 한 번뿐인 일정 먼저
+      const ev = o.evs.slice().sort((x, y) => rank(x) - rank(y));   // 한 번뿐인 일정 먼저
       h += `<div class="c${k.slice(0,7) !== m ? ' out' : ''}${k === t ? ' now' : ''}${k === sel ? ' sel' : ''}" data-k="${k}" role="button" tabindex="0" aria-label="${D(k).getMonth()+1}월 ${D(k).getDate()}일, 일정 ${ev.length}개"><div class="dn ${red ? 'su' : dcls(k)}"><b>${D(k).getDate()}</b>${o.hol.length ? `<span>${esc(o.hol[0].t)}</span>` : ''}</div><div class="evs">` +
-        ev.map(e => `<div class="ev${e.r ? ' r' : ''}" style="${sty(e)}">${e.a ? '' : `<i>${tm(e, k)}</i>`}${esc(e.t || '(제목 없음)')}</div>`).join('') + '</div></div>';
+        ev.map(e => `<div class="ev${quiet(e) ? ' r' : ''}" style="${sty(e)}">${e.a ? '' : `<i>${tm(e, k)}</i>`}${esc(e.t || '(제목 없음)')}</div>`).join('') + '</div></div>';
     }
     $('#view').innerHTML = h + '</div>'; fit();
     $('#side').innerHTML = dayHtml(sel);
@@ -266,7 +268,7 @@ function render(){
 }
 function rows(k, o){
   const ready = months[k.slice(0,7)] || months[sel.slice(0,7)];
-  return o.hol.map(e => `<div class="hol">${esc(e.t)}</div>`).join('') + (o.evs.length ? '<div class="ls">' + o.evs.map(e => `<button class="li${e.r ? ' r' : ''}" style="${sty(e)}" data-e="${ref(e)}"><time>${tm(e, k)}</time><span>${esc(e.t || '(제목 없음)')}${e.l ? `<small>${esc(e.l)}</small>` : ''}</span></button>`).join('') + '</div>' : `<div class="none">${ready ? '일정 없음' : '불러오는 중…'}</div>`);
+  return o.hol.map(e => `<div class="hol">${esc(e.t)}</div>`).join('') + (o.evs.length ? '<div class="ls">' + o.evs.map(e => `<button class="li${quiet(e) ? ' r' : ''}" style="${sty(e)}" data-e="${ref(e)}"><time>${tm(e, k)}</time><span>${esc(e.t || '(제목 없음)')}${e.l ? `<small>${esc(e.l)}</small>` : ''}</span></button>`).join('') + '</div>' : `<div class="none">${ready ? '일정 없음' : '불러오는 중…'}</div>`);
 }
 function dayHtml(k){ const d = D(k); return `<div class="dh"><h2>${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h2><button class="add" data-new="${k}">일정 추가</button></div>` + rows(k, onDay(k)); }
 function fit(){   // 칸에 안 들어가는 일정은 +n 으로
@@ -347,7 +349,7 @@ function del(){
   write(() => eachM(a => a.filter(x => !(x.id === e.id && x.c === e.c && (all || x.s === e.s)))), 'calDel', {c:e.c, id:e.id, s:e.s}, all);
 }
 function cfg(){
-  openSheet('<div class="dh"><h2>보여줄 캘린더</h2></div>' + cals.map(c => `<label class="cal"><input type="checkbox" data-cal="${esc(c.id)}" ${off.has(c.id) ? '' : 'checked'}><span>${esc(c.main ? '내 캘린더' : c.name)}</span></label>`).join('') + '<p class="hint">칠해진 일정은 한 번뿐인 일정, 색 선만 있는 일정은 반복 일정이에요.</p>');
+  openSheet('<div class="dh"><h2>보여줄 캘린더</h2></div>' + cals.map(c => `<label class="cal"><input type="checkbox" data-cal="${esc(c.id)}" ${off.has(c.id) ? '' : 'checked'}><span>${esc(c.main ? '내 캘린더' : c.name)}</span></label>`).join('') + '<p class="hint">칠해진 일정은 한 번뿐인 일정, 색 선만 있는 일정은 반복 일정, 회색 선은 구독 중인 캘린더의 일정이에요.</p>');
 }
 
 /* 조작 */
