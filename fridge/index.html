@@ -394,13 +394,13 @@ function todayHtml(){
   const t = todayData(), fridge = state.data.fridge;
   const pills = t.items.map(x => {
     const f = fridge.find(i => i.name===x.n), k = ((f ? f.cats : x.c) || []).find(c => EMO[c]) || '기타';
-    return `<button class="pill" style="${catStyle(k)}" data-n="${esc(x.n)}" onclick="removeToday(this.dataset.n)">${EMO[k]||'📦'} ${esc(x.n)}<span class="x">✕</span></button>`;
+    return `<button class="pill" style="${catStyle(k)}" data-n="${esc(x.n)}" onclick="if(!pillSuppress)removeToday(this.dataset.n)">${EMO[k]||'📦'} ${esc(x.n)}<span class="x">✕</span></button>`;
   }).join('');
   const d = new Date(t.at + TODAY_MS), day = d.toDateString()===new Date().toDateString() ? '오늘' : '내일';
   const hm = `${d.getHours()<12 ? '오전' : '오후'} ${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`;
   return `<section class="sec today" id="today"><div class="sec-h"><h2>🍳 오늘의 재료 <span>${t.items.length||''}</span></h2>` +
     (t.items.length ? `<button class="clear" onclick="clearToday()">초기화</button></div><div class="pills">${pills}</div><div class="until">⏱ ${day} ${hm}에 자동 초기화</div>`
-      : '</div><div class="hint">재료를 꾹 눌러서 여기로 끌어다 놔</div>') + '</section>';
+      : '</div><div class="hint">재료를 꾹 누르고 있으면 여기로 들어와</div>') + '</section>';
 }
 function addToday(name){
   const t = todayData();
@@ -573,6 +573,18 @@ function pillDown(e, id, copyOnly){
   pd = { id, el, copyOnly, list: el.parentElement, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
          mouse: e.pointerType === 'mouse', active: false, moved: false };
   if (!pd.mouse) pd.timer = setTimeout(() => pd && startPill(), 300);
+  pillSuppress = false;
+  const d = pd;   // 움직이지 않고 0.8초 누르면 오늘의 재료로 자동 복사
+  setTimeout(() => { if (pd === d && !d.far) holdPill(); }, 800);
+}
+function holdPill(){
+  const d = pd; pd = null; clearTimeout(d.timer);
+  if (d.ghost) d.ghost.remove();
+  pillSuppress = true;   // 손 뗄 때 수정 창이 열리지 않게
+  document.addEventListener('pointerup', () => setTimeout(() => pillSuppress = false, 350), { once: true });
+  const it = state.data.fridge.find(x => x.id===d.id);
+  if (it) addToday(it.name);
+  render();
 }
 function startPill(){
   const d = pd; d.active = true; clearTimeout(d.timer);
@@ -629,6 +641,7 @@ function endPill(ev){
 document.addEventListener('pointermove', e => {
   if (!pd) return;
   pd.x = e.clientX; pd.y = e.clientY;
+  if (Math.hypot(pd.x - pd.x0, pd.y - pd.y0) > 8) pd.far = true;
   if (!pd.active) {
     if (Math.hypot(e.clientX - pd.x0, e.clientY - pd.y0) > 8) {
       if (pd.mouse) startPill(); else { clearTimeout(pd.timer); pd = null; } // 터치로 바로 움직이면 스크롤
