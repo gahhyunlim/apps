@@ -65,7 +65,6 @@
   .sec.today .sec-h h2{margin:0}
   .sec.today .until{font-size:12px;color:var(--sub);font-weight:600;margin-top:10px}
   .sec.today .hint{border:1.5px dashed #d5dbe5;border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--sub)}
-  .sec.today .x{opacity:.45;margin-left:5px;font-size:12px}
   .sec.today.float{position:sticky;z-index:4;box-shadow:0 0 0 1.5px #ff9f5a inset,0 10px 24px #00000026}
   .sec.today.over{background:#fff3e8;box-shadow:0 0 0 2.5px #ff8a33 inset,0 10px 24px #00000026}
   .sec{background:var(--card);border-radius:18px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:0 1px 3px #0000000a}
@@ -356,6 +355,7 @@ function openEdit(id){
     ${catPicker()}
     <div class="acts">
       <button class="btn main" onclick="saveEdit('${id}')">저장</button>
+      ${todayData().items.some(x => x.n===i.name) ? outBtn(i.name) : ''}
       <button class="btn soft" onclick="toggleFav('${id}')">${(state.data.favs||[]).includes(i.name) ? '⭐ 즐겨찾기 해제' : '☆ 자주 먹는 것에 추가'}</button>
       <div class="lbl" style="margin:6px 0 0">😋 다 먹음 →</div>
       <div class="two">
@@ -375,6 +375,8 @@ function saveEdit(id){
 function eaten(id, dest){
   const i = state.data.fridge.find(x=>x.id===id);
   state.data.fridge = state.data.fridge.filter(x=>x.id!==id);
+  const t = todayData(), inToday = t.items.some(x => x.n===i.name);   // 다 먹었거나 지우면 오늘의 재료에서도 빠짐
+  if (inToday) state.data.today = { at:t.at, items:t.items.filter(x => x.n!==i.name) };
   if (dest) {
     const ex = state.data.wish.find(w => w.name===i.name);
     if (ex) { ex.done = false; ex.cart = dest==='cart'; }
@@ -382,7 +384,10 @@ function eaten(id, dest){
   }
   closeSheet(); render();
   toast(dest==='cart' ? `🛒 ${i.name} 장바구니에 담았어` : dest==='wish' ? `✨ ${i.name} 위시에 담았어` : `🗑️ ${i.name} 삭제`);
-  call(dest ? 'moveToWish' : 'removeItem', ...(dest ? [id, dest==='cart'] : ['fridge', id]));
+  const go = () => call(dest ? 'moveToWish' : 'removeItem', ...(dest ? [id, dest==='cart'] : ['fridge', id]));
+  if (!inToday) return go();
+  pending++;   // 순서대로 저장: 오늘의 재료에서 빼기 → 냉장고에서 옮기기/삭제
+  api('removeToday', [i.name]).catch(e => console.error(e)).then(() => { pending--; go(); });
 }
 /* ---------- 🍳 오늘의 재료 (첫 재료를 넣고 12시간 뒤 자동 초기화) ---------- */
 const TODAY_MS = 12 * 3600 * 1000;
@@ -394,7 +399,7 @@ function todayHtml(){
   const t = todayData(), fridge = state.data.fridge;
   const pills = t.items.map(x => {
     const f = fridge.find(i => i.name===x.n), k = ((f ? f.cats : x.c) || []).find(c => EMO[c]) || '기타';
-    return `<button class="pill" style="${catStyle(k)}" data-n="${esc(x.n)}" onclick="if(!pillSuppress)removeToday(this.dataset.n)">${EMO[k]||'📦'} ${esc(x.n)}<span class="x">✕</span></button>`;
+    return `<button class="pill" style="${catStyle(k)}" data-n="${esc(x.n)}" onclick="if(!pillSuppress)openToday(this.dataset.n)">${EMO[k]||'📦'} ${esc(x.n)}</button>`;
   }).join('');
   const d = new Date(t.at + TODAY_MS), day = d.toDateString()===new Date().toDateString() ? '오늘' : '내일';
   const hm = `${d.getHours()<12 ? '오전' : '오후'} ${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -410,6 +415,19 @@ function addToday(name){
   toast(`🍳 ${name} 오늘의 재료에 넣었어`);
   call('addToday', name, cats);
 }
+// 오늘의 재료를 누르면: 냉장고에 있으면 재료 창, 이미 없으면 담기/빼기 창
+function openToday(n){
+  const f = state.data.fridge.find(i => i.name===n);
+  if (f) return openEdit(f.id);
+  const ex = state.data.wish.find(w => w.name===n && !w.done);
+  const add = ex && ex.cart ? '<div class="lbl" style="text-align:center">🛒 이미 장바구니에 있어</div>'
+    : ex ? `<div class="lbl" style="text-align:center">✨ 위시에 있어</div><button class="btn main" onclick="closeSheet();toCart('${ex.id}',true)">🛒 장바구니로 옮기기</button>`
+    : `<div class="two"><button class="btn soft" data-n="${esc(n)}" onclick="closeSheet();quickAdd(this.dataset.n,true)">🛒 장바구니</button>
+       <button class="btn soft" data-n="${esc(n)}" onclick="closeSheet();quickAdd(this.dataset.n,false)">✨ 위시리스트</button></div>`;
+  openSheet(`<h3>🍳 ${esc(n)}</h3><div style="color:var(--sub);font-size:14px">냉장고에 없어 (다 먹음)</div>
+    <div class="acts">${add}${outBtn(n)}</div>`);
+}
+function outBtn(n){ return `<button class="btn soft" data-n="${esc(n)}" onclick="closeSheet();removeToday(this.dataset.n)">🍳 오늘의 재료에서만 빼기</button>`; }
 function removeToday(name){
   const t = todayData();
   state.data.today = { at:t.at, items:t.items.filter(x => x.n!==name) };
