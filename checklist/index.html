@@ -774,7 +774,7 @@ function renderFuture(){
   const pool = fut.concat(none).filter(t => !t.done);
   const cnt = g => pool.filter(t => gOf(t) === g && (!fSel.has('eng') || isEng(t))).length;
   h += '<div class="fchips" id="fchips"><button data-g="" class="' + (fSel.size ? '' : 'on') + '">전체</button>' +
-    GR.filter(([g]) => pool.some(t => gOf(t) === g)).map(([g,l]) => '<button data-g="' + g + '" class="' + (fSel.has(g)?'on':'') + '">' + l + '<i>' + cnt(g) + '</i></button>').join('') +
+    GR.filter(([g]) => PR.includes(g) || pool.some(t => gOf(t) === g)).map(([g,l]) => '<button data-g="' + g + '" class="' + (fSel.has(g)?'on':'') + '">' + l + '<i>' + cnt(g) + '</i></button>').join('') +
     '</div>';
   const gs = [...fSel].filter(g => g !== 'eng');
   const showG = g => !gs.length || gs.indexOf(g) >= 0;
