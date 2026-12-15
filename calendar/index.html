@@ -185,6 +185,7 @@ const sunday = k => plus(k, -D(k).getDay());
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function grid(m){ const a = sunday(m + '-01'), l = D(m + '-01'); l.setMonth(l.getMonth()+1); l.setDate(0); const n = Math.ceil((Math.round((l - D(a)) / 864e5) + 1) / 7) * 7; return [a, plus(a, n), n]; }
 function shiftM(m, n){ const d = D(m + '-01'); d.setMonth(d.getMonth() + n); return K(d).slice(0,7); }
+let picked = false;   // 직접 누른 날만 테두리 표시 (달을 넘길 때 1일에 생기지 않게)
 let sel = today(), lastDay = today(), list = [];
 
 /* 서버 (비밀번호는 체크리스트·냉장고 앱과 공용, 기기에 한 번만 저장) */
@@ -249,7 +250,7 @@ function render(){
     for (let i = 0; i < n; i++){
       const k = plus(a, i), o = onDay(k), red = o.hol.some(e => !e.n);
       const ev = o.evs.slice().sort((x, y) => rank(x) - rank(y));   // 한 번뿐인 일정 먼저
-      h += `<div class="c${k.slice(0,7) !== m ? ' out' : ''}${k === t ? ' now' : ''}${k === sel ? ' sel' : ''}" data-k="${k}" role="button" tabindex="0" aria-label="${D(k).getMonth()+1}월 ${D(k).getDate()}일, 일정 ${ev.length}개"><div class="dn ${red ? 'su' : dcls(k)}"><b>${D(k).getDate()}</b></div>${o.hol.map(e => `<div class="hn${e.n ? '' : ' su'}">${esc(e.t)}</div>`).join('')}<div class="evs">` +
+      h += `<div class="c${k.slice(0,7) !== m ? ' out' : ''}${k === t ? ' now' : ''}${picked && k === sel ? ' sel' : ''}" data-k="${k}" role="button" tabindex="0" aria-label="${D(k).getMonth()+1}월 ${D(k).getDate()}일, 일정 ${ev.length}개"><div class="dn ${red ? 'su' : dcls(k)}"><b>${D(k).getDate()}</b></div>${o.hol.map(e => `<div class="hn${e.n ? '' : ' su'}">${esc(e.t)}</div>`).join('')}<div class="evs">` +
         ev.map(e => `<div class="ev${quiet(e) ? ' r' : ''}" style="${sty(e)}">${e.a ? '' : `<i>${tm(e, k)}</i>`}${esc(e.t || '(제목 없음)')}</div>`).join('') + '</div></div>';
     }
     $('#view').innerHTML = h + '</div>'; fit();
@@ -353,9 +354,9 @@ function cfg(){
 }
 
 /* 조작 */
-function go(n){ if (view === 'week') sel = plus(sel, 7 * n); else { const m = shiftM(sel.slice(0,7), n); sel = m === today().slice(0,7) ? today() : m + '-01'; } render(); sync(); }
+function go(n){ picked = false; if (view === 'week') sel = plus(sel, 7 * n); else { const m = shiftM(sel.slice(0,7), n); sel = m === today().slice(0,7) ? today() : m + '-01'; } render(); sync(); }
 $('#prev').onclick = () => go(-1); $('#next').onclick = () => go(1);
-$('#today').onclick = () => { sel = today(); render(); sync(); };
+$('#today').onclick = () => { picked = false; sel = today(); render(); sync(); };
 $('#reload').onclick = () => sync(true);
 $('#rep').onclick = () => { hideR = !hideR; ls.set('cal_hideR', hideR); render(); };
 $('#cfg').onclick = cfg; $('#dim').onclick = closeSheet; $('#fab').onclick = () => edit(null, view === 'week' && sunday(sel) === sunday(today()) ? today() : sel);
@@ -370,7 +371,7 @@ document.addEventListener('click', ev => {
   else if (b = q('#e_k button')){ cur.k = b.dataset.c; paint(); }
   else if (q('#e_ok')) save(); else if (q('#e_x')) del();
 });
-function pick(k){ const big = innerWidth >= 900; sel = k.slice(0,7) === sel.slice(0,7) || big ? k : sel; if (!big) openSheet(dayHtml(k), k); render(); if (big) sync(); }
+function pick(k){ picked = true; const big = innerWidth >= 900; sel = k.slice(0,7) === sel.slice(0,7) || big ? k : sel; if (!big) openSheet(dayHtml(k), k); render(); if (big) sync(); }
 document.addEventListener('change', ev => {
   const t = ev.target;
   if (t.dataset.cal){ t.checked ? off.delete(t.dataset.cal) : off.add(t.dataset.cal); ls.set('cal_off', [...off]); render(); }
