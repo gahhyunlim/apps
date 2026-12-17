@@ -229,8 +229,8 @@ body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 
 /* 위쪽(날짜·주간·진행률) 작게 — 할 일이 더 많이 보이게 */
 header{padding:6px 0 4px}
 .top{gap:6px}
-.top h1{font-size:17px}
-.top h1 small{font-size:11px;margin-top:0}
+.top h1{font-size:14px;padding-left:6px}
+.top h1 small{font-size:10.5px;margin-top:0}
 .iconbtn{width:30px;height:30px;font-size:14px}
 .todaybtn{height:26px;padding:0 10px;font-size:12px}
 .week{gap:2px;margin-top:6px}
@@ -449,7 +449,7 @@ function ring(p){
 }
 
 function render(){
-  if (D && D.today){ const x = dt(D.today); $('#bigdate').innerHTML = (x.getMonth()+1) + '월 ' + x.getDate() + '일<small>' + WD[x.getDay()] + '요일</small>'; }
+  if (D && D.today){ const x = dt(D.today); $('#bigdate').innerHTML = x.toLocaleDateString('en-US',{month:'long',day:'numeric'}) + '<small>' + x.toLocaleDateString('en-US',{weekday:'long'}) + '</small>'; }
   $('#mbtn').classList.toggle('on', view==='month');
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v===view));
   $('#prev').style.visibility = $('#next').style.visibility = (view==='todo' || view==='future') ? 'hidden' : '';
