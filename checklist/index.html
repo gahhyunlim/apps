@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="오늘">
 <meta name="theme-color" content="#F8F8F6">
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <style>
 :root{
@@ -109,9 +111,9 @@ body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 
 .cal .c.fut{background:transparent;color:var(--dim)}
 .cal .c.hi{color:#fff}
 .cal .c.td{box-shadow:inset 0 0 0 2px var(--ink)}
-.mstat{display:flex;gap:8px;margin-top:10px}
-.mstat div{flex:1;background:var(--card);border-radius:7px;padding:10px 12px;font-size:12px;color:var(--mute)}
-.mstat b{display:block;font-size:20px;color:var(--ink);margin-top:2px}
+.mstat{display:flex;gap:6px;margin-top:8px}
+.mstat div{flex:1;background:var(--card);border-radius:6px;padding:6px 8px;font-size:10.5px;color:var(--mute)}
+.mstat b{display:block;font-size:14px;color:var(--ink);margin-top:1px}
 .rt{padding:12px 14px;border-top:1px solid var(--line)}
 .rt:first-child{border-top:0}
 .rt .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -151,8 +153,8 @@ body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 
 .qb .mini{height:24px;padding:0 7px;border-radius:6px;font-size:11px;letter-spacing:-.3px}
 .addrow{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 /* 맨 위 오늘 날짜 (하루 기준 = 새벽 4시) */
-.bigdate{font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.15;padding:4px 2px 6px}
-.bigdate small{font-size:15px;font-weight:600;color:var(--mute);margin-left:6px}
+.bigdate{font-family:"Instrument Serif",Georgia,serif;font-size:38px;font-weight:400;letter-spacing:-.3px;line-height:1.05;padding:4px 2px 6px}
+.bigdate small{font-size:20px;font-style:italic;font-weight:400;color:var(--mute);margin-left:8px}
 .addrow:first-child{border-top:0}
 .addrow input{flex:1;min-width:0;border:0;background:transparent;padding:6px 0;outline:none}
 .addrow input::placeholder{color:var(--dim)}
