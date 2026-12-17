@@ -603,7 +603,7 @@ function shiftMonth(k){ const ms = months(), i = ms.indexOf(mon) + k; if (i>=0 &
 function renderMonth(){
   const ms = months(); if (!mon || ms.indexOf(mon)<0) mon = D.dates[idx].key.slice(0,7);
   if (mon + '-01' < D.dates[0].key && D.dates[0].key > (D.first || '')){
-    $('#title').innerHTML = Number(mon.slice(5)) + '월 루틴 현황<small>지난 기록 불러오는 중…</small>';
+    $('#title').innerHTML = Number(mon.slice(5)) + '월';
     $('#todaybtn').hidden = true; $('#week').style.display = 'none'; $('#summary').style.display = 'none';
     $('#main').innerHTML = '<div class="loading">지난 기록 불러오는 중…</div>';
     if (!fetchingOld){ fetchingOld = true; loadedFrom = (mon + '-01' < (D.first || '')) ? D.first : mon + '-01'; load(D.dates[idx] && D.dates[idx].key).finally(() => { fetchingOld = false; }); }
@@ -614,7 +614,7 @@ function renderMonth(){
   const past = j => D.dates[j].key <= D.today;
   let T = 0, Dn = 0, perfect = 0, days = 0;
   Object.values(jOf).forEach(j => { if (!past(j)) return; const s = dayStats(j); if (!s.tot) return; days++; T += s.tot; Dn += s.done; if (s.done===s.tot) perfect++; });
-  $('#title').innerHTML = m + '월 루틴 현황<small>' + y + '년 · 날짜 누르면 그날로</small>';
+  $('#title').innerHTML = m + '월';   // ‹ › 로 달을 넘기므로 몇 월인지만 표시
   $('#todaybtn').hidden = true;
   $('#prev').style.opacity = ms.indexOf(mon)>0 ? 1 : .35; $('#next').style.opacity = ms.indexOf(mon)<ms.length-1 ? 1 : .35;
   $('#week').style.display = 'none'; $('#summary').style.display = 'none';
@@ -769,7 +769,7 @@ function renderFuture(){
   const fut = mine.filter(t => t.date && t.date > tom);
   const none = mine.filter(t => !t.date).sort((a,b) => (rk(a)-rk(b)) || dnc(a,b) || ordc(a,b) || (a.due||'9999').localeCompare(b.due||'9999') || a.row-b.row);   // 완료해도 삭제 전까지 남김
   const PR = ['‼️‼️','‼️','꾸준히','☕️','🛝','⏳'];
-  $('#title').innerHTML = '앞으로 할 일<small>날짜는 마감일 · 할 날은 오늘/내일 버튼으로</small>';
+  $('#title').innerHTML = '';
   $('#todaybtn').hidden = true; $('#week').style.display = 'none'; $('#summary').style.display = 'none';
   let h = '<div class="quick"><div class="frow" style="margin-top:0"><input id="fin" enterkeyhint="done" placeholder="할 일 적기" value="' + esc(keep) + '"><button id="fadd">추가</button></div>' +
     '<div class="seg" id="fseg">' + [['','마감 없음'],['due','마감일 정하기']].map(([v,l]) => '<button data-w="' + v + '" class="' + (fWhen===v?'on':'') + '">' + l + '</button>').join('') + '</div>' +
