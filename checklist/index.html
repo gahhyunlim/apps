@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오늘">
-<meta name="theme-color" content="#F6F2EC">
+<meta name="theme-color" content="#F8F8F6">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <style>
 :root{
-  --bg:#F6F2EC; --card:#FFFFFF; --ink:#2F2A26; --mute:#8A8178; --line:#ECE6DE;
+  --bg:#F8F8F6; --card:#FFFFFF; --ink:#2F2A26; --mute:#8A8178; --line:#EAEAE7;
   --acc:#5E8B6A; --acc2:#E7F0E9; --warn:#C9643F; --dim:#BDB5AB;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -55,6 +55,11 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
 .sec h2{font-size:13px;color:var(--mute);font-weight:600;margin:0 4px 8px;display:flex;justify-content:space-between}
 .list{background:var(--card);border-radius:16px;overflow:hidden}
 .item{border-top:1px solid var(--line)}
+/* 시간대별 칸 색: 아침은 밝게, 저녁은 조금 어둡게 */
+.sec.am .list{background:#FFF8E6}
+.sec.am .item{border-top-color:#F4EACB}
+.sec.pm .list{background:#E9EAF0}
+.sec.pm .item{border-top-color:#D9DBE4}
 .item:first-child{border-top:0}
 .rowx{display:flex;align-items:center;gap:12px;padding:13px 14px;min-height:54px}
 .chk{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;transition:all .15s}
@@ -487,7 +492,7 @@ function render(){
     const items = editCb ? s.items : s.items.filter(it => it.solo || it.r.cb[idx]==='1');   // 체크칸 뺀 루틴은 숨김
     if (!items.length) return;
     const sd = items.filter(it=>!it.solo && it.r.cb[idx]==='1');
-    h += `<section class="sec"><h2><span>${esc(SECNAME[s.name]||s.name||'')}</span><span>${sd.length? sd.filter(it=>it.r.v[idx]===true).length+'/'+sd.length:''}</span></h2><div class="list">`;
+    h += `<section class="sec${/☼|아침/.test(s.name||'')?' am':/☾|저녁/.test(s.name||'')?' pm':''}"><h2><span>${esc(SECNAME[s.name]||s.name||'')}</span><span>${sd.length? sd.filter(it=>it.r.v[idx]===true).length+'/'+sd.length:''}</span></h2><div class="list">`;
     items.forEach(it => h += itemHtml(it));
     h += `</div></section>`;
   });
