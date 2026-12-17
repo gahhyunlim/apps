@@ -27,11 +27,11 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
 .top h1{font-size:22px;margin:0;flex:1;letter-spacing:-.3px}
 .top h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}
 .iconbtn{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:17px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.todaybtn{height:32px;padding:0 12px;border-radius:16px;background:var(--ink);color:#fff;font-size:13px;font-weight:600}
+.todaybtn{height:32px;padding:0 12px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;font-weight:600}
 .todaybtn[hidden]{display:none}
 
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
-.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 7px;border-radius:12px;color:var(--mute);font-size:11px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 7px;border-radius:6px;color:var(--mute);font-size:11px}
 .day b{font-size:15px;color:var(--ink);font-weight:600}
 .day.sel{background:var(--ink);color:#d9d2c9}
 .day.sel b{color:#fff}
@@ -43,17 +43,17 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
 .day.sel .ring .bgc{stroke:#4a443f}
 .ring .fg{stroke:var(--acc);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
 
-.summary{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px}
-.bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
+.summary{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:8px;padding:12px 14px;margin-top:10px}
+.bar{flex:1;height:8px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:2px;transition:width .3s}
 .summary .cnt{font-size:13px;color:var(--mute);white-space:nowrap}
 .summary .cnt b{color:var(--ink);font-size:15px}
 .metric{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
-.metric input{width:56px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;text-align:center;background:var(--bg)}
+.metric input{width:56px;border:1px solid var(--line);border-radius:4px;padding:4px 6px;text-align:center;background:var(--bg)}
 
 .sec{margin-top:18px}
 .sec h2{font-size:13px;color:var(--mute);font-weight:600;margin:0 4px 8px;display:flex;justify-content:space-between}
-.list{background:var(--card);border-radius:16px;overflow:hidden}
+.list{background:var(--card);border-radius:8px;overflow:hidden}
 .item{border-top:1px solid var(--line)}
 /* 저녁 칸은 조금 어둡게 */
 .sec.pm .list{background:#E9EAF0}
@@ -80,8 +80,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
 .item.open .edit{display:block}
 .field{margin-top:8px}
 .field label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
-.field textarea,.note textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);resize:none;min-height:38px;line-height:1.4}
-.note{background:var(--card);border-radius:16px;padding:12px 14px}
+.field textarea,.note textarea{width:100%;border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:var(--bg);resize:none;min-height:38px;line-height:1.4}
+.note{background:var(--card);border-radius:8px;padding:12px 14px}
 .note textarea{min-height:64px}
 details.arch{margin-top:18px}
 details.arch summary{font-size:13px;color:var(--mute);padding:4px;list-style:none;cursor:pointer}
@@ -92,25 +92,25 @@ details.arch .list{margin-top:8px;opacity:.85}
 /* 시트에서 최신 내용 불러오는 동안: 화면 흐리게 + 안내 표시 */
 body.stale.lock #main{opacity:.35;pointer-events:none}   /* 저장된 화면에 오늘 칸이 없을 때만 전체 잠금 */
 body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 옛 글 위에 덮어쓰지 않게 글 칸만 잠깐 잠금 */
-#syncbar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;font-size:13px;padding:7px 14px;border-radius:99px;display:none;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}
+#syncbar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;font-size:13px;padding:7px 14px;border-radius:8px;display:none;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}
 #syncbar.on{display:flex}
 #syncbar.soft{background:rgba(60,55,50,.75);font-size:12px;padding:5px 12px}
 #syncbar i{width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:all .25s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:all .25s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .saving{position:fixed;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--warn);opacity:0;transition:opacity .2s;z-index:20}
 .saving.on{opacity:1}
 .mbtn.on{background:var(--ink);color:#fff}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--card);border-radius:16px;padding:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--card);border-radius:8px;padding:12px}
 .cal .wd{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
-.cal .c{aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--ink);background:var(--bg)}
+.cal .c{aspect-ratio:1;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--ink);background:var(--bg)}
 .cal .c small{font-size:9px;opacity:.8}
 .cal .c.fut{background:transparent;color:var(--dim)}
 .cal .c.hi{color:#fff}
 .cal .c.td{box-shadow:inset 0 0 0 2px var(--ink)}
 .mstat{display:flex;gap:8px;margin-top:10px}
-.mstat div{flex:1;background:var(--card);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--mute)}
+.mstat div{flex:1;background:var(--card);border-radius:7px;padding:10px 12px;font-size:12px;color:var(--mute)}
 .mstat b{display:block;font-size:20px;color:var(--ink);margin-top:2px}
 .rt{padding:12px 14px;border-top:1px solid var(--line)}
 .rt:first-child{border-top:0}
@@ -125,11 +125,11 @@ body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 
 .strip i.f{background:transparent;box-shadow:inset 0 -1px 0 var(--line)}
 .mbtn{display:none}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;gap:4px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:rgba(248,248,246,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
-.tabs button{flex:1;max-width:160px;height:42px;border-radius:12px;font-size:14px;font-weight:600;color:var(--mute)}
+.tabs button{flex:1;max-width:160px;height:42px;border-radius:6px;font-size:14px;font-weight:600;color:var(--mute)}
 .tabs button.on{background:var(--ink);color:#fff}
 .titem{display:flex;align-items:center;gap:9px;padding:9px 12px;border-top:1px solid var(--line);min-height:44px}
 .titem:first-child{border-top:0}
-.titem .chk{width:21px;height:21px;border-radius:6px}
+.titem .chk{width:21px;height:21px;border-radius:3px}
 .titem.done .chk{background:var(--acc);border-color:var(--acc)}
 .titem.done .chk svg{opacity:1;transform:none}
 .titem.done .name{color:var(--mute);text-decoration:line-through}
@@ -140,15 +140,15 @@ body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 
 .titem .memo{font-size:11px;margin-top:2px}
 .titem .tm{font-size:11px;padding:0 5px}
 .titem .pr{font-size:11px;margin-right:3px}
-.tm{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:var(--acc2);border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.tm{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:var(--acc2);border-radius:3px;padding:1px 6px;margin-right:4px;vertical-align:1px}
 .memo .late{color:var(--warn)}
-.mini{height:28px;padding:0 9px;border-radius:14px;background:var(--bg);font-size:12px;color:var(--mute);flex:none}
+.mini{height:28px;padding:0 9px;border-radius:7px;background:var(--bg);font-size:12px;color:var(--mute);flex:none}
 /* 할 일 줄의 오늘·내일·대기 버튼: 작게 붙여서 */
 .qb{display:flex;align-items:center;gap:3px;flex:none;margin-left:auto;margin-right:-4px}
 /* 제목이 길면 버튼만 다음 줄(오른쪽)로 내려서 제목은 한 줄 넓게 */
 .titem{flex-wrap:wrap;row-gap:2px}
 .titem .txt{flex:1 1 auto;min-width:0;max-width:calc(100% - 30px)}
-.qb .mini{height:24px;padding:0 7px;border-radius:12px;font-size:11px;letter-spacing:-.3px}
+.qb .mini{height:24px;padding:0 7px;border-radius:6px;font-size:11px;letter-spacing:-.3px}
 .addrow{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 /* 맨 위 오늘 날짜 (하루 기준 = 새벽 4시) */
 .bigdate{font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.15;padding:4px 2px 6px}
@@ -156,14 +156,14 @@ body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 
 .addrow:first-child{border-top:0}
 .addrow input{flex:1;min-width:0;border:0;background:transparent;padding:6px 0;outline:none}
 .addrow input::placeholder{color:var(--dim)}
-.quick{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px}
-.quick input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);outline:none}
+.quick{background:var(--card);border-radius:8px;padding:12px 14px;margin-top:10px}
+.quick input{width:100%;border:1px solid var(--line);border-radius:5px;padding:10px 12px;background:var(--bg);outline:none}
 .seg{display:flex;gap:6px;margin-top:8px}
-.seg button{height:30px;padding:0 12px;border-radius:15px;background:var(--bg);font-size:13px;color:var(--mute)}
+.seg button{height:30px;padding:0 12px;border-radius:8px;background:var(--bg);font-size:13px;color:var(--mute)}
 .seg button.on{background:var(--ink);color:#fff}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 .sheetbg.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:560px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-height:85vh;overflow:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:560px;margin:0 auto;background:var(--card);border-radius:10px 10px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-height:85vh;overflow:auto}
 .sheet.on{transform:none;visibility:visible}
 .sheet:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
 .toast{bottom:84px}
@@ -171,43 +171,43 @@ body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 
 .sheet .hint{font-size:12.5px;color:var(--mute);margin-bottom:10px}
 .sheet .f{margin-top:12px}
 .sheet .f label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
-.sheet .f input,.sheet .f textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);outline:none}
+.sheet .f input,.sheet .f textarea{width:100%;border:1px solid var(--line);border-radius:5px;padding:9px 11px;background:var(--bg);outline:none}
 .sheet .row2{display:flex;gap:8px}
 .sheet .row2 .f{flex:1}
 .btns{display:flex;gap:8px;margin-top:18px}
-.btns button{flex:1;height:44px;border-radius:12px;background:var(--bg);font-weight:600}
+.btns button{flex:1;height:44px;border-radius:6px;background:var(--bg);font-weight:600}
 .btns .pri{background:var(--ink);color:#fff}
 .btns .del{flex:none;padding:0 16px;color:var(--warn)}
 .pick{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line)}
-.pick .chk{width:24px;height:24px;border-radius:7px}
+.pick .chk{width:24px;height:24px;border-radius:4px}
 .pick.on .chk{background:var(--acc);border-color:var(--acc)}
 .pick.on .chk svg{opacity:1;transform:none}
 .pick .txt .memo{white-space:normal}
 .frow{display:flex;gap:6px;margin-top:8px}
-.frow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);outline:none;font-size:14px}
-.frow button{flex:none;padding:0 18px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600}
+.frow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:var(--bg);outline:none;font-size:14px}
+.frow button{flex:none;padding:0 18px;border-radius:5px;background:var(--ink);color:#fff;font-weight:600}
 .hint2{font-size:11.5px;color:var(--mute);margin-top:7px}
 .dsec h2 b{color:var(--ink);font-weight:600}
 .pr{font-size:12px;margin-right:4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{height:34px;padding:0 14px;border-radius:17px;background:var(--bg);font-size:14px}
+.chips button{height:34px;padding:0 14px;border-radius:8px;background:var(--bg);font-size:14px}
 .chips button.on{background:var(--ink);color:#fff}
 .fchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .fchips::-webkit-scrollbar{display:none}
-.fchips button{flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--card);font-size:13px;color:var(--mute);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
+.fchips button{flex:none;height:32px;padding:0 12px;border-radius:8px;background:var(--card);font-size:13px;color:var(--mute);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
 .fchips button.on{background:var(--ink);color:#fff;box-shadow:none}
 .fchips button i{font-style:normal;opacity:.6;margin-left:4px;font-size:12px}
 .tabs button{font-size:13.5px}
 .tlegend{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.tlegend button{height:36px;padding:0 12px 0 8px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;display:flex;align-items:center;gap:6px}
-.tlegend button i{width:18px;height:18px;border-radius:6px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.tlegend button{height:36px;padding:0 12px 0 8px;border-radius:9px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;display:flex;align-items:center;gap:6px}
+.tlegend button i{width:18px;height:18px;border-radius:3px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .tlegend button.on{box-shadow:inset 0 0 0 2px var(--ink);font-weight:600}
 .ttot{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.ttot span{font-size:12.5px;color:var(--ink);background:var(--card);border-radius:10px;padding:5px 9px}
-.ttot span i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.ttot span{font-size:12.5px;color:var(--ink);background:var(--card);border-radius:5px;padding:5px 9px}
+.ttot span i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .thint{font-size:12.5px;color:var(--mute);margin-top:10px}
 .thint b{color:var(--warn)}
-.tgrid{background:var(--line);border-radius:14px;padding:1px;margin-top:10px;overflow:hidden}
+.tgrid{background:var(--line);border-radius:7px;padding:1px;margin-top:10px;overflow:hidden}
 .tmins{display:flex;gap:1px;padding-left:31px;margin-bottom:1px}
 .tmins span{flex:1;font-size:10px;color:var(--mute);text-align:left;padding-left:2px;background:var(--card)}
 .trow{display:flex;gap:1px;height:30px;margin-bottom:1px}
@@ -218,12 +218,12 @@ body.stale #main textarea,body.stale #mval{opacity:.5;pointer-events:none}   /* 
 .tc.sel{box-shadow:inset 0 0 0 2px var(--ink)}
 .cbbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px}
 .cbbar span{font-size:12px;color:var(--dim)}
-.cbbar button{font-size:12.5px;color:var(--mute);padding:7px 12px;border-radius:15px;background:var(--card)}
+.cbbar button{font-size:12.5px;color:var(--mute);padding:7px 12px;border-radius:8px;background:var(--card)}
 .cbbar button.on{background:var(--ink);color:#fff}
 .editcb .dots,.editcb .pen{display:none}
 .editcb .item .chk{opacity:.4}
 .grip{flex:none;width:30px;height:38px;margin-right:-6px;display:grid;place-items:center;color:var(--dim);font-size:15px;letter-spacing:-3px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.titem.dragging{position:relative;z-index:10;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.14);border-radius:12px;transition:none}
+.titem.dragging{position:relative;z-index:10;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.14);border-radius:6px;transition:none}
 .titem.dragging .grip{color:var(--ink);cursor:grabbing}
 @media (min-width:700px){ .wrap{padding-top:10px} }
 /* 위쪽(날짜·주간·진행률) 작게 — 할 일이 더 많이 보이게 */
@@ -234,10 +234,10 @@ header{padding:6px 0 4px}
 .iconbtn{width:30px;height:30px;font-size:14px}
 .todaybtn{height:26px;padding:0 10px;font-size:12px}
 .week{gap:2px;margin-top:6px}
-.day{gap:1px;padding:3px 0 4px;border-radius:9px;font-size:10px}
+.day{gap:1px;padding:3px 0 4px;border-radius:4px;font-size:10px}
 .day b{font-size:13px}
 .ring{width:14px;height:14px}
-.summary{gap:10px;border-radius:11px;padding:6px 12px;margin-top:6px}
+.summary{gap:10px;border-radius:6px;padding:6px 12px;margin-top:6px}
 .bar{height:6px}
 .summary .cnt{font-size:12px}
 .summary .cnt b{font-size:13px}
@@ -901,7 +901,7 @@ function openEdit(t){
   openSheet('<h3>할 일 수정</h3>' + (c ? '<div class="hint">🔁 반복 일정이에요. 이름·날짜는 구글 캘린더에서 바꿔주세요.</div>' : isTask(t) ? '<div class="hint">✅ 구글 Task예요. 바꾸거나 완료하면 구글에도 반영돼요.</div>' : t.cal ? '<div class="hint">📅 구글 캘린더 일정이에요. 바꾸면 캘린더에도 반영돼요.</div>' : '') +
     '<div class="f"><label>할 일</label><input id="e_title" value="' + esc(t.title) + '"' + (c?' disabled':'') + '></div>' +
     '<div class="row2"><div class="f"><label>할 날짜</label><input type="date" id="e_date" value="' + t.date + '"' + (c?' disabled':'') + '></div>' +
-    '<div class="f"><label>시간 (비우면 종일)</label><div style="display:flex;gap:6px"><input type="time" id="e_time" style="flex:1;min-width:0" value="' + esc(t.time) + '"' + (c?' disabled':'') + '>' + (c ? '' : '<button type="button" id="e_tclr" class="mini" style="height:auto;padding:0 12px;border-radius:10px" aria-label="시간 지우기">✕</button>') + '</div></div></div>' +
+    '<div class="f"><label>시간 (비우면 종일)</label><div style="display:flex;gap:6px"><input type="time" id="e_time" style="flex:1;min-width:0" value="' + esc(t.time) + '"' + (c?' disabled':'') + '>' + (c ? '' : '<button type="button" id="e_tclr" class="mini" style="height:auto;padding:0 12px;border-radius:5px" aria-label="시간 지우기">✕</button>') + '</div></div></div>' +
     (c || isTask(t) ? '' : '<div class="f"><label>구글 캘린더</label><div class="chips"><button type="button" id="e_cal" class="' + (t.cal ? 'on' : '') + '">' + (t.cal ? '📅 캘린더에 있어요 · 누르면 빼기' : '📅 캘린더에도 넣기') + '</button></div></div>') +
     '<div class="f"><label>중요도</label><div class="chips" id="e_prio">' + ['꾸준히','‼️‼️','‼️','☕️','🛝','⏳',''].map(p => '<button data-p="' + p + '" class="' + ((t.prio||'')===p?'on':'') + '">' + (picon(p)||'없음') + '</button>').join('') + '</div></div>' +
     '<div class="f"><label>마감일</label><input type="date" id="e_due" value="' + t.due + '"></div>' +
@@ -1022,7 +1022,7 @@ document.addEventListener('click', e => {
   const a = Math.min(tA, i), b = Math.max(tA, i); tA = null;
   if (tCat === 'x') return paintRun(a, b, '', '');
   const l = TT[tKey].legend[tCat];
-  openSheet('<h3>' + ttTime(a) + ' – ' + ttTime(b+1) + '</h3><div class="hint"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:' + l.color + ';margin-right:5px"></span>' + esc(l.name) + ' · ' + ((b-a+1)*10 >= 60 ? Math.floor((b-a+1)/6) + '시간 ' : '') + ((b-a+1)*10 % 60 ? (b-a+1)*10 % 60 + '분' : '') + '</div>' +
+  openSheet('<h3>' + ttTime(a) + ' – ' + ttTime(b+1) + '</h3><div class="hint"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + l.color + ';margin-right:5px"></span>' + esc(l.name) + ' · ' + ((b-a+1)*10 >= 60 ? Math.floor((b-a+1)/6) + '시간 ' : '') + ((b-a+1)*10 % 60 ? (b-a+1)*10 % 60 + '분' : '') + '</div>' +
     '<div class="f"><label>무엇을 했나요? (선택)</label><input id="t_label" enterkeyhint="done" placeholder="예: 서하 믹스"></div>' +
     '<div class="btns"><button id="t_cancel">취소</button><button class="pri" id="t_ok">칠하기</button></div>');
   setTimeout(() => $('#t_label') && $('#t_label').focus(), 250);
