@@ -124,6 +124,8 @@ main{flex:1;min-height:0;display:flex}
 .dim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;max-width:540px;margin:0 auto;max-height:90dvh;overflow-y:auto;background:#fff;border-radius:12px 12px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility .22s}
 .sheet.on{transform:none;visibility:visible}
+.sheet.sl>*{animation:dsl .18s ease}.sheet.sr>*{animation:dsr .18s ease}
+@keyframes dsl{from{opacity:.3;transform:translateX(24px)}}@keyframes dsr{from{opacity:.3;transform:translateX(-24px)}}
 .f{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:7px;padding:11px 12px;font-size:16px;background:#fff;-webkit-appearance:none;appearance:none;min-height:46px}
 #e_t{font-size:20px;font-weight:600}
 .lb{display:block;font-size:13px;font-weight:500;color:var(--sub);margin:15px 0 6px}
@@ -444,6 +446,13 @@ document.addEventListener('keydown', e => {
 let tx = null;
 $('#view').addEventListener('touchstart', e => { tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true});
 $('#view').addEventListener('touchend', e => { if (!tx) return; const x = e.changedTouches[0].clientX - tx[0], y = e.changedTouches[0].clientY - tx[1]; tx = null; if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) go(x < 0 ? 1 : -1); }, {passive:true});
+// 하루 화면 좌우 스와이프 → 다음/이전 날
+function dayGo(n){ const s = $('#sheet'), k0 = s.dataset.day; if (!k0) return; const k = plus(k0, n), top = s.scrollTop;
+  picked = true; sel = k; s.dataset.day = k; s.innerHTML = dayHtml(k); s.scrollTop = top;
+  s.classList.remove('sl', 'sr'); void s.offsetWidth; s.classList.add(n > 0 ? 'sl' : 'sr'); render(); if (k.slice(0,7) !== k0.slice(0,7)) sync(); }
+let sx = null;
+$('#sheet').addEventListener('touchstart', e => { sx = e.touches.length === 1 && $('#sheet').dataset.day ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true});
+$('#sheet').addEventListener('touchend', e => { if (!sx) return; const x = e.changedTouches[0].clientX - sx[0], y = e.changedTouches[0].clientY - sx[1]; sx = null; if (Math.abs(x) > 50 && Math.abs(x) > 1.5 * Math.abs(y)) dayGo(x < 0 ? 1 : -1); }, {passive:true});
 let rz; addEventListener('resize', () => { if ($('#sheet').classList.contains('on') && !$('#sheet').dataset.day) return; clearTimeout(rz); rz = setTimeout(render, 120); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return; const t = today();
