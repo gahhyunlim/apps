@@ -136,6 +136,17 @@
   .btn.warn{background:#fdecec;color:var(--danger)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
+  /* 장본 거 한번에 넣기 */
+  .put.all{background:var(--accent);color:#fff;padding:9px 13px;font-size:13px}
+  .bulk{max-height:52vh;overflow-y:auto;overscroll-behavior:contain;margin:12px -4px 0;padding:0 4px}
+  .brow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .brow:last-child{border-bottom:0}
+  .brow .bn{flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+  .bcs{display:flex;gap:4px;flex:none}
+  .bc{width:40px;height:44px;padding:0;border-radius:10px;border:2px solid transparent;font-size:16px;line-height:1.15;opacity:.4}
+  .bc small{display:block;font-size:10px;font-weight:700}
+  .bc.on{opacity:1;border-color:currentColor}
+
   .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-80px);
     background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:20;
     transition:transform .25s;white-space:nowrap}
@@ -308,7 +319,7 @@ function renderWish(cartMode){
     </div>
     <section class="sec" id="todoList">${todo.length ? todo.map(i => row(i, true)).join('') : `<div class="empty">${empty}</div>`}</section>
     ${done.length ? `<section class="sec"><div class="sec-h"><h2>✔️ 장본 거 <span>${done.length}</span></h2>
-      <button class="clear" onclick="clearDone()">비우기</button></div>${done.map(i => row(i, false)).join('')}</section>` : ''}`;
+      <div><button class="clear" onclick="clearDone()">비우기</button> <button class="put all" onclick="openPutAll()">🧊 한번에 넣기</button></div></div>${done.map(i => row(i, false)).join('')}</section>` : ''}`;
 }
 /* ---------- 바텀시트 ---------- */
 let picked = [];
@@ -509,6 +520,34 @@ function put(id){
   state.data.fridge.push({id:'tmp'+Date.now(), name:i.name, cats:[...picked]});
   closeSheet(); render(); toast(`🧊 ${i.name} 냉장고로!`);
   call('moveToFridge', id, picked);
+}
+/* 장본 거(체크한 것) 한번에 냉장고로 */
+let bulk = [];
+function openPutAll(){
+  const done = state.data.wish.filter(w => w.cart && w.done);
+  if (!done.length) return;
+  if (done.some(w => w.id.startsWith('tmp'))) return toast('저장 중이야, 잠깐 뒤에 다시 눌러줘');
+  bulk = done.map(w => ({ id:w.id, name:w.name, cats:[...w.cats] }));
+  openSheet(`<h3>🧊 장본 거 ${bulk.length}개 한번에 넣기</h3>
+    <div style="color:var(--sub);font-size:14px">안 고른 건 📦 기타로 들어가</div>
+    <div class="bulk">${bulk.map((b, n) => `<div class="brow"><div class="bn">${esc(b.name)}</div><div class="bcs">` +
+      CATS.map(c => `<button class="bc ${b.cats.includes(c.k)?'on':''}" style="${catStyle(c.k)}" onclick="bulkPick(${n},'${c.k}',this)">${c.e}<small>${c.k}</small></button>`).join('') +
+      `</div></div>`).join('')}</div>
+    <div class="acts"><button class="btn main" onclick="putAll()">${bulk.length}개 모두 넣기</button></div>`);
+}
+function bulkPick(n, k, el){
+  const b = bulk[n];
+  b.cats = b.cats.includes(k) ? b.cats.filter(x => x!==k) : [...b.cats, k];
+  el.classList.toggle('on');
+}
+function putAll(){
+  const items = bulk; bulk = [];
+  if (!items.length) return;   // 두 번 눌러도 한 번만
+  const ids = new Set(items.map(b => b.id));
+  state.data.wish = state.data.wish.filter(w => !ids.has(w.id));
+  items.forEach((b, n) => state.data.fridge.push({ id:'tmp'+Date.now()+'_'+n, name:b.name, cats:b.cats }));
+  closeSheet(); render(); toast(`🧊 ${items.length}개 냉장고로!`);
+  call('moveManyToFridge', items.map(b => ({ id:b.id, cats:b.cats })));
 }
 function openWishEdit(id){
   const i = state.data.wish.find(x=>x.id===id);
