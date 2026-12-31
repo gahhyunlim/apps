@@ -718,6 +718,7 @@ function todoItem(t, ctx, dr){
   const tom = addDays(D.today,1), meta = [];
   if (ctx==='todo' && t.date && !t.done && (t.date < D.today || t.date > tom)) meta.push((t.date < D.today ? '<span class="late">' + relK(t.date) + '</span>' : relK(t.date)));
   if (ctx==='day' && t.date && t.date < D.today && !t.done) meta.push('<span class="late">' + relK(t.date) + '에 못 한 일</span>');
+  if (ctx==='passed' && !t.done) meta.push('내일로 넘김');
   if (t.due && !t.done) meta.push((t.due <= D.today ? '<span class="late">' : '<span>') + '마감 ' + relK(t.due) + '</span>');
   if (t.done && t.doneOn) meta.push(relK(t.doneOn) + ' 완료');
   if (t.memo) meta.push(esc(t.memo));
@@ -736,14 +737,18 @@ function todoItem(t, ctx, dr){
     (meta.length ? '<div class="memo">' + meta.join(' · ') + '</div>' : '') + '</div>' + ((q || dr) ? '<span class="qb">' + q + (dr ? '<span class="grip" data-grip aria-label="순서 바꾸기">⋮⋮</span>' : '') + '</span>' : '') + '</div>';
 }
 
+// 오늘 목록에서 내일로 넘긴 일: 날짜는 내일로 바뀌지만 하루가 끝날 때까지 오늘 목록에도 보여 줌 (이 기기에만 기억)
+function passedL(){ try { const s = JSON.parse(localStorage.getItem('passed') || 'null'); return s && s.day === D.today && Array.isArray(s.t) ? s.t : []; } catch(e){ return []; } }
+function setPassed(l){ try { localStorage.setItem('passed', JSON.stringify({day: D.today, t: l})); } catch(e){} }
 function todaySection(key){
   const all = D.todos || [];
   let list = all.filter(t => t.date === key);
-  if (key === D.today) list = list.concat(all.filter(t => !t.done && t.date && t.date < key));
+  const ps = key === D.today ? passedL() : [], tom = addDays(D.today,1), isP = t => t.date === tom && ps.includes(t.title);
+  if (key === D.today) list = list.concat(all.filter(t => (!t.done && t.date && t.date < key) || isP(t)));
   list.sort(byOrd);
   const dn = list.filter(t => t.done).length;
   let h = '<section class="sec"><h2><span>할 일</span><span>' + (list.length ? dn + '/' + list.length : '') + '</span></h2><div class="list">';
-  h += list.map(t => todoItem(t,'day', !t.done && t.row > 0)).join('');
+  h += list.map(t => todoItem(t, isP(t) ? 'passed' : 'day', !t.done && t.row > 0 && !isP(t))).join('');
   h += '<div class="addrow"><input data-addfor="' + key + '" enterkeyhint="done" placeholder="+ ' + (key===D.today?'오늘':relK(key)) + ' 할 일 추가"></div>';
   if (D.calErr) h += '<div class="addrow" style="font-size:12px;color:var(--warn)">캘린더를 못 읽었어요: ' + esc(D.calErr) + '</div>';
   return h + '</div></section>';
@@ -890,6 +895,9 @@ async function doneTodo(t){
 }
 async function patchTodo(t, p){
   const keep = Object.assign({}, t); Object.assign(t, p);
+  const ps = passedL();
+  if (p.date && p.date === addDays(D.today,1) && keep.date && keep.date <= D.today && !t.done){ if (!ps.includes(t.title)) setPassed(ps.concat([t.title])); }
+  else if (p.title && ps.includes(keep.title)) setPassed(ps.map(x => x === keep.title ? p.title : x));
   if ('toCal' in p){ t.cal = p.toCal ? (t.cal || 'new') : ''; delete t.toCal; }
   if ('done' in p) t.doneOn = p.done ? D.today : '';
   if (p.done) t.wait = false;
@@ -1003,7 +1011,7 @@ function openPicker(){
         else if (want && t.date !== tom) await patchTodo(t, {date: tom});
         else if (!want && t.date === tom) {
           if ((D.todos||[]).some(x => x !== t && !x.cal && !x.done && !x.date && x.title === t.title)) dels.push(t);
-          else await patchTodo(t, {date: ''});
+          else await patchTodo(t, {date: passedL().includes(t.title) ? D.today : ''});   // 오늘에서 넘긴 일은 오늘로 되돌림
         }
       }
       dels.sort((x,y) => y.row - x.row); for (const t of dels) await tcall('deleteTodo', t.row, t.title);
