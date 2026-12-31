@@ -9,8 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="오늘">
 <meta name="theme-color" content="#F8F8F6">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <script>
 // 오후 6시 ~ 오전 6시는 다크모드 (기기 시간 기준)
@@ -25,6 +23,8 @@ document.addEventListener('visibilitychange', applyTheme);
 window.addEventListener('pageshow', applyTheme);
 </script>
 <style>
+/* 맨 위 날짜 폰트: 숫자·요일 글자만 넣어 외부 요청 없이 바로 표시 */
+@font-face{font-family:"Space Grotesk";font-weight:500 700;src:url(data:font/woff2;base64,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) format("woff2")}
 :root{
   --bg:#F8F8F6; --card:#FFFFFF; --ink:#2F2A26; --mute:#8A8178; --line:#EAEAE7;
   --acc:#5E8B6A; --acc2:#E7F0E9; --warn:#C9643F; --dim:#BDB5AB;
@@ -368,11 +368,12 @@ function show(data, keepKey){
   if (!typing() && !$('#sheet').classList.contains('on')) render();
 }
 // 0: 끝 / 1: 시트 불러오는 중(체크·추가는 바로 가능, 글 칸만 잠금) / 2: 캘린더 맞추는 중
+let loud = false;   // 직접 새로고침·지난달 불러오기일 때만 안내 막대를 띄움
 function setSync(st){
   document.body.classList.toggle('stale', st === 1);
   document.body.classList.toggle('lock', st === 1 && !(D && D.today === dayKeyNow() && D.dates.some(d => d.key === D.today)));
   const b = document.getElementById('syncbar'); if (!b) return;
-  b.classList.toggle('on', st > 0); b.classList.toggle('soft', st === 2 || !document.body.classList.contains('lock'));
+  b.classList.toggle('on', st > 0 && (loud || !D || document.body.classList.contains('lock'))); b.classList.toggle('soft', st === 2 || !document.body.classList.contains('lock'));
   b.querySelector('span').textContent = st === 1 ? '최신 내용 불러오는 중…' : '캘린더 맞추는 중…';
 }
 // 다른 기기에서 바꾼 칸 하나를 화면 데이터에 반영. 모르는 줄이면 false (→ 전체 다시 불러오기로 맞춤)
@@ -392,10 +393,14 @@ function applyCell(c){
 let loadSeq = 0;
 async function load(keepKey, force){
   const my = ++loadSeq;
+  loud = !!force || fetchingOld;
   setSync(1);
   // 1) 지난번 화면을 바로 보여줌
   if (!D){ try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.dates){ if (c.today !== dayKeyNow()) c.ver = null; c.today = dayKeyNow(); show(c); setSync(1); } } catch(e){} }
   try{
+    // 전체 내용도 동시에 요청해 둠 (차례로 기다리지 않게)
+    const s1 = wseq, early = call('getData', false, loadedFrom);
+    early.catch(() => {});
     // 1.5) ⚡ 지난번 이후 바뀐 칸만 받아서 바로 맞춤 (시트 파일을 안 열어서 빠름)
     if (D && D.ver != null && D.today === dayKeyNow()){
       try{
@@ -421,8 +426,8 @@ async function load(keepKey, force){
     // 불러오는 사이에 체크·저장을 했으면 그 결과는 옛날 것이라 버리고 다시 불러옴
     let data = null;
     for (let t = 0; t < 8; t++){
-      const s = wseq;
-      const got = await call('getData', false, loadedFrom);
+      const s = t ? wseq : s1;
+      const got = await (t ? call('getData', false, loadedFrom) : early);
       await idle(); if (my !== loadSeq) return;
       if (wseq === s){ data = got; break; }
     }
@@ -1151,6 +1156,16 @@ document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, {
 document.addEventListener('pointercancel', endDrag);
 
 load();
+
+// 앱 파일을 기기에 저장해 두고 바로 열기 (sw.js). 새 버전이 있으면 켠 직후 손대기 전에만 바로 갈아끼움
+if ('serviceWorker' in navigator){
+  let touched = false;
+  ['pointerdown','keydown'].forEach(n => document.addEventListener(n, () => { touched = true; }, {once:true, capture:true}));
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data === 'updated' && !touched && !pending && performance.now() < 10000) location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
