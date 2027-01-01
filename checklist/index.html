@@ -730,21 +730,24 @@ function todoItem(t, ctx, dr){
   const inT = ctx==='future' && !t.done && copyOf(t, D.today), inM = ctx==='future' && !t.done && copyOf(t, tom);
   if (inT) meta.push('오늘 할 일에 있음'); if (inM) meta.push('내일 할 일에 있음');
   let q = '';
-  if (!t.done && !t.cal){
+  if (ctx==='passed') q = '<button class="mini" data-tact="unpass">오늘에서 빼기</button>';
+  else if (!t.done && !t.cal){
     if (t.date !== D.today && !inT) q += '<button class="mini" data-tact="today">오늘</button>';
     if (t.date !== tom && !inM) q += '<button class="mini" data-tact="tom">내일</button>';
     if (t.date) q += '<button class="mini" data-tact="someday">언젠가</button>';
     if (ctx==='future') q += '<button class="mini' + (t.wait?' won':'') + '" data-tact="wait">' + '대기' + '</button>';
   }
-  return '<div class="titem' + (t.done?' done':'') + (ctx==='future' && t.wait && !t.done ? ' wait' : '') + '" data-trow="' + t.row + '"' + (dr ? ' data-drag="1"' : '') + '>' +
+  return '<div class="titem' + (t.done?' done':'') + (ctx==='future' && t.wait && !t.done ? ' wait' : '') + '" data-trow="' + t.row + '"' + (ctx==='passed' ? ' data-ps="1"' : '') + (dr ? ' data-drag="1"' : '') + '>' +
     '<button class="chk" data-tact="done" aria-label="완료">' + TICK + '</button>' +
     '<div class="txt" data-tact="edit"><div class="name">' + (t.prio && !t.done ? '<span class="pr">' + esc(picon(t.prio)) + '</span>' : '') + (t.time ? '<span class="tm">' + esc(t.time) + '</span>' : '') + esc(t.title) + '</div>' +
     (meta.length ? '<div class="memo">' + meta.join(' · ') + '</div>' : '') + '</div>' + ((q || dr) ? '<span class="qb">' + q + (dr ? '<span class="grip" data-grip aria-label="순서 바꾸기">⋮⋮</span>' : '') + '</span>' : '') + '</div>';
 }
 
-// 오늘 목록에서 내일로 넘긴 일: 날짜는 내일로 바뀌지만 하루가 끝날 때까지 오늘 목록에도 보여 줌 (이 기기에만 기억)
+// '내일 할 일 고르기'에서 내일로 넘긴 오늘 일: 날짜는 내일로 바뀌지만 하루가 끝날 때까지 오늘 목록에도 보여 줌 (이 기기에만 기억)
+// '내일' 버튼·수정 창으로 옮긴 일은 오늘에서 바로 빠짐. 오늘 목록에서 빼는 건 표시만 지움 (시트의 내일 할 일은 그대로)
 function passedL(){ try { const s = JSON.parse(localStorage.getItem('passed') || 'null'); return s && s.day === D.today && Array.isArray(s.t) ? s.t : []; } catch(e){ return []; } }
 function setPassed(l){ try { localStorage.setItem('passed', JSON.stringify({day: D.today, t: l})); } catch(e){} }
+function unpass(title){ const ps = passedL(); if (ps.includes(title)) setPassed(ps.filter(x => x !== title)); }
 function todaySection(key){
   const all = D.todos || [];
   let list = all.filter(t => t.date === key);
@@ -898,10 +901,11 @@ async function doneTodo(t){
   if (!ok){ t.done = !v; t.doneOn = ''; render(); }
   busy(-1); saveCache();
 }
-async function patchTodo(t, p){
+async function patchTodo(t, p, keepToday){
   const keep = Object.assign({}, t); Object.assign(t, p);
   const ps = passedL();
-  if (p.date && p.date === addDays(D.today,1) && keep.date && keep.date <= D.today && !t.done){ if (!ps.includes(t.title)) setPassed(ps.concat([t.title])); }
+  if (keepToday && p.date === addDays(D.today,1) && keep.date && keep.date <= D.today && !t.done){ if (!ps.includes(t.title)) setPassed(ps.concat([t.title])); }
+  else if ('date' in p) unpass(keep.title);
   else if (p.title && ps.includes(keep.title)) setPassed(ps.map(x => x === keep.title ? p.title : x));
   if ('toCal' in p){ t.cal = p.toCal ? (t.cal || 'new') : ''; delete t.toCal; }
   if ('done' in p) t.doneOn = p.done ? D.today : '';
@@ -923,6 +927,7 @@ document.addEventListener('click', e => {
   const t = tById(a.closest('[data-trow]').dataset.trow); if (!t || t.row<0) return;
   const act = a.dataset.tact;
   if (act==='done'){ doneTodo(t); }
+  if (act==='unpass'){ unpass(t.title); render(); toast('오늘에서만 뺐어요 · 내일 할 일에는 남아 있어요'); }
   if (act==='today' || act==='tom'){
     const key = act==='today' ? D.today : addDays(D.today,1), nm = act==='today' ? '오늘' : '내일';
     if (view==='future'){
@@ -932,7 +937,7 @@ document.addEventListener('click', e => {
   }
   if (act==='wait'){ const w = !t.wait; patchTodo(t, {wait: w}); toast(w ? '대기로 옮겼어요' : '대기를 풀었어요'); }
   if (act==='someday'){ patchTodo(t, {date: ''}); toast('언젠가 목록으로 보냈어요'); }
-  if (act==='edit'){ if (document.body.classList.contains('stale')) toast('최신 내용 확인 중이에요 · 잠시 뒤 다시 눌러 주세요'); else openEdit(t); }
+  if (act==='edit'){ if (document.body.classList.contains('stale')) toast('최신 내용 확인 중이에요 · 잠시 뒤 다시 눌러 주세요'); else openEdit(t, !!a.closest('[data-ps]')); }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
@@ -947,7 +952,7 @@ function openSheet(html){ $('#sheet').innerHTML = html; $('#sheet').classList.ad
 function closeSheet(){ $('#sheet').classList.remove('on'); $('#sheetbg').classList.remove('on'); render(); }
 $('#sheetbg').onclick = closeSheet;
 
-function openEdit(t){
+function openEdit(t, ps){   // ps: 오늘 목록에 남아 있는 '내일로 넘김' 항목
   const c = rec(t);
   openSheet('<h3>할 일 수정</h3>' + (c ? '<div class="hint">🔁 반복 일정이에요. 이름·날짜는 구글 캘린더에서 바꿔주세요.</div>' : isTask(t) ? '<div class="hint">✅ 구글 Task예요. 바꾸거나 완료하면 구글에도 반영돼요.</div>' : t.cal ? '<div class="hint">📅 구글 캘린더 일정이에요. 바꾸면 캘린더에도 반영돼요.</div>' : '') +
     '<div class="f"><label>할 일</label><input id="e_title" value="' + esc(t.title) + '"' + (c?' disabled':'') + '></div>' +
@@ -957,7 +962,7 @@ function openEdit(t){
     '<div class="f"><label>중요도</label><div class="chips" id="e_prio">' + ['꾸준히','‼️‼️','‼️','☕️','🛝','⏳',''].map(p => '<button data-p="' + p + '" class="' + ((t.prio||'')===p?'on':'') + '">' + (picon(p)||'없음') + '</button>').join('') + '</div></div>' +
     '<div class="f"><label>마감일</label><input type="date" id="e_due" value="' + t.due + '"></div>' +
     '<div class="f"><label>메모</label><textarea id="e_memo" rows="3">' + esc(t.memo) + '</textarea></div>' +
-    '<div class="btns"><button class="del" id="e_del">삭제</button><button id="e_cancel">닫기</button><button class="pri" id="e_save">저장</button></div>');
+    '<div class="btns"><button class="del" id="e_del">' + (ps ? '오늘에서 빼기' : '삭제') + '</button><button id="e_cancel">닫기</button><button class="pri" id="e_save">저장</button></div>');
   let np = t.prio || '', calOn = !!t.cal;
   if ($('#e_cal')) $('#e_cal').onclick = () => { calOn = !calOn; const b = $('#e_cal'); b.classList.toggle('on', calOn);
     b.textContent = calOn ? (t.cal ? '📅 캘린더에 있어요 · 누르면 빼기' : '📅 저장하면 캘린더에 들어가요') : (t.cal ? '📅 저장하면 캘린더에서 빠져요' : '📅 캘린더에도 넣기'); };
@@ -965,10 +970,11 @@ function openEdit(t){
   $('#e_cancel').onclick = closeSheet;
   if ($('#e_tclr')) $('#e_tclr').onclick = () => { $('#e_time').value = ''; toast('시간을 지웠어요 · 저장하면 종일 할 일이 돼요'); };
   $('#e_del').onclick = async () => {
+    if (ps){ unpass(t.title); closeSheet(); toast('오늘에서만 뺐어요 · 내일 할 일에는 남아 있어요'); return; }
     if (c){ toast('반복 일정은 구글 캘린더에서 지워주세요'); return; }
     const b = $('#e_del');
     if (!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = t.cal ? '캘린더 일정도 같이 삭제 (한 번 더)' : '한 번 더 누르면 삭제'; b.style.background = 'var(--warn)'; b.style.color = '#fff'; return; }
-    D.todos = D.todos.filter(x => x !== t); closeSheet(); await tcall('deleteTodo', t.row, t.title);
+    unpass(t.title); D.todos = D.todos.filter(x => x !== t); closeSheet(); await tcall('deleteTodo', t.row, t.title);
   };
   $('#e_save').onclick = () => {
     const p = {}, nt = $('#e_title').value.trim(), nd = $('#e_date').value, ntm = $('#e_time').value, nu = $('#e_due').value, nm = $('#e_memo').value;
@@ -1013,7 +1019,7 @@ function openPicker(){
       for (const t of cand){
         const want = sel.has(t.row);
         if (want && !t.date && !t.cal) adds.push(t.title);   // 언젠가 항목은 복사본으로
-        else if (want && t.date !== tom) await patchTodo(t, {date: tom});
+        else if (want && t.date !== tom) await patchTodo(t, {date: tom}, true);
         else if (!want && t.date === tom) {
           if ((D.todos||[]).some(x => x !== t && !x.cal && !x.done && !x.date && x.title === t.title)) dels.push(t);
           else await patchTodo(t, {date: passedL().includes(t.title) ? D.today : ''});   // 오늘에서 넘긴 일은 오늘로 되돌림
