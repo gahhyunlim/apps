@@ -748,11 +748,15 @@ function todoItem(t, ctx, dr){
 function passedL(){ try { const s = JSON.parse(localStorage.getItem('passed') || 'null'); return s && s.day === D.today && Array.isArray(s.t) ? s.t : []; } catch(e){ return []; } }
 function setPassed(l){ try { localStorage.setItem('passed', JSON.stringify({day: D.today, t: l})); } catch(e){} }
 function unpass(title){ const ps = passedL(); if (ps.includes(title)) setPassed(ps.filter(x => x !== title)); }
+// 못 한 일(지난 날짜)과 같은 이름이 더 나중 날짜(내일까지)에 있으면 한 줄로 합쳐 보임. older: t에 합쳐져 가려진 지난 할 일들
+function newer(y, x){ return y !== x && !y.cal && !x.cal && y.title.trim() === x.title.trim() && !!x.date && y.date <= addDays(D.today,1) && (y.date > x.date || (y.date === x.date && y.row > x.row)); }
+function older(t){ return (D.todos||[]).filter(x => !x.done && x.date && x.date < D.today && newer(t, x)); }
+function merged(x){ return (D.todos||[]).some(y => (!y.done || y.date === D.today) && newer(y, x)); }
 function todaySection(key){
   const all = D.todos || [];
   let list = all.filter(t => t.date === key);
   const ps = key === D.today ? passedL() : [], tom = addDays(D.today,1), isP = t => t.date === tom && ps.includes(t.title);
-  if (key === D.today) list = list.concat(all.filter(t => (!t.done && t.date && t.date < key) || isP(t)));
+  if (key === D.today) list = list.concat(all.filter(t => (!t.done && t.date && t.date < key && !merged(t)) || isP(t)));
   list.sort(byOrd);
   const dn = list.filter(t => t.done).length;
   let h = '<section class="sec"><h2><span>할 일</span><span>' + (list.length ? dn + '/' + list.length : '') + '</span></h2><div class="list">';
@@ -888,9 +892,10 @@ const pendDone = new Map();   // 저장 중인 체크 (row → 값)
 function applyPend(list){ (list||[]).forEach(t => { if (pendDone.has(t.row)){ t.done = pendDone.get(t.row); t.doneOn = t.done ? (t.doneOn || D.today) : ''; t._ds = !t.done; } }); return list; }
 async function doneTodo(t){
   const v = !t.done;
+  const olds = v ? older(t) : [];   // 합쳐져 가려진 지난 것도 같이 완료 (나중에 다시 나타나지 않게)
   if (t._ds === undefined) t._ds = t.done;   // 방금 체크한 건 자리 그대로 (다음에 새로 불러올 때 아래로)
   t.done = v; t.doneOn = v ? D.today : ''; if (v) t.wait = false;
-  pendDone.set(t.row, v); render(); saveCache();
+  pendDone.set(t.row, v); olds.forEach(x => { if (!x.done) doneTodo(x); }); render(); saveCache();
   busy(1);
   let ok = false;
   for (let k = 0; k < 2 && !ok; k++){
@@ -972,9 +977,11 @@ function openEdit(t, ps){   // ps: 오늘 목록에 남아 있는 '내일로 넘
   $('#e_del').onclick = async () => {
     if (ps){ unpass(t.title); closeSheet(); toast('오늘에서만 뺐어요 · 내일 할 일에는 남아 있어요'); return; }
     if (c){ toast('반복 일정은 구글 캘린더에서 지워주세요'); return; }
-    const b = $('#e_del');
-    if (!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = t.cal ? '캘린더 일정도 같이 삭제 (한 번 더)' : '한 번 더 누르면 삭제'; b.style.background = 'var(--warn)'; b.style.color = '#fff'; return; }
-    unpass(t.title); D.todos = D.todos.filter(x => x !== t); closeSheet(); await tcall('deleteTodo', t.row, t.title);
+    const b = $('#e_del'), olds = older(t);
+    if (!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = t.cal ? '캘린더 일정도 같이 삭제 (한 번 더)' : olds.length ? '지난 날 못 한 것 ' + olds.length + '개도 같이 삭제 (한 번 더)' : '한 번 더 누르면 삭제'; b.style.background = 'var(--warn)'; b.style.color = '#fff'; return; }
+    const del = [t].concat(olds).sort((a,b) => b.row - a.row).map(x => [x.row, x.title]);   // 아래 줄부터 지워야 줄 번호가 안 밀림
+    unpass(t.title); D.todos = D.todos.filter(x => x !== t && !olds.includes(x)); closeSheet();
+    for (const [row, title] of del) if (!await tcall('deleteTodo', row, title)) break;
   };
   $('#e_save').onclick = () => {
     const p = {}, nt = $('#e_title').value.trim(), nd = $('#e_date').value, ntm = $('#e_time').value, nu = $('#e_due').value, nm = $('#e_memo').value;
