@@ -999,7 +999,8 @@ function openPicker(){
   if (document.body.classList.contains('stale')){ setTimeout(openPicker, 200); return; }   // 최신 목록이 온 뒤에 열기
   const tom = addDays(D.today,1);
   const cand = (D.todos||[]).filter(t => !t.done && !rec(t) && (!t.date || t.date <= tom) && !(!t.date && copyOf(t, tom)))
-    .sort((a,b) => ((b.date===tom)-(a.date===tom)) || (a.date?0:1)-(b.date?0:1) || pr(a)-pr(b) || (a.due||'9999').localeCompare(b.due||'9999') || a.row-b.row);
+    .sort((a,b) => ((b.date===tom)-(a.date===tom)) || (a.date?0:1)-(b.date?0:1) || pr(a)-pr(b) || (a.due||'9999').localeCompare(b.due||'9999') || a.row-b.row)
+    .filter((t,i,l) => t.cal || l.findIndex(x => !x.cal && x.title.trim() === t.title.trim()) === i);   // 같은 이름은 한 번만: 내일 것 → 오늘·밀린 것 → 언젠가 순으로 남김
   const calTom = (D.todos||[]).filter(t => rec(t) && t.date === tom).sort(byTime);
   const sel = new Set(cand.filter(t => t.date === tom).map(t => t.row));
   const draw = () => {
@@ -1012,6 +1013,7 @@ function openPicker(){
     document.querySelectorAll('.pick').forEach(el => el.onclick = () => { const r = +el.dataset.prow; sel.has(r) ? sel.delete(r) : sel.add(r); draw(); });
     $('#p_close').onclick = closeSheet;
     $('#p_new').onkeydown = async e => { if (e.key!=='Enter' || e.isComposing) return; e.preventDefault(); const v = e.target.value.trim(); if (!v) return;
+      const same = cand.find(x => !x.cal && x.title.trim() === v); if (same){ sel.add(same.row); draw(); toast('이미 목록에 있어서 골라 뒀어요'); setTimeout(()=>$('#p_new').focus(),50); return; }
       const n = await addTodo(v, tom); if (n){ cand.unshift(n); sel.add(n.row); } draw(); setTimeout(()=>$('#p_new').focus(),50); };
     $('#p_ok').onclick = async () => {
       closeSheet();
@@ -1021,8 +1023,9 @@ function openPicker(){
         if (want && !t.date && !t.cal) adds.push(t.title);   // 언젠가 항목은 복사본으로
         else if (want && t.date !== tom) await patchTodo(t, {date: tom}, true);
         else if (!want && t.date === tom) {
-          if ((D.todos||[]).some(x => x !== t && !x.cal && !x.done && !x.date && x.title === t.title)) dels.push(t);
-          else await patchTodo(t, {date: passedL().includes(t.title) ? D.today : ''});   // 오늘에서 넘긴 일은 오늘로 되돌림
+          if (passedL().includes(t.title) && !copyOf(t, D.today)) await patchTodo(t, {date: D.today});   // 오늘에서 넘긴 일은 오늘로 되돌림
+          else if ((D.todos||[]).some(x => x !== t && !x.cal && !x.done && !x.date && x.title === t.title)) dels.push(t);
+          else await patchTodo(t, {date: ''});
         }
       }
       dels.sort((x,y) => y.row - x.row); for (const t of dels) await tcall('deleteTodo', t.row, t.title);
