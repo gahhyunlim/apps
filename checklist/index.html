@@ -357,11 +357,15 @@ const CK = 'appcache_v1';
 function saveCache(){ try { if (D) localStorage.setItem(CK, JSON.stringify(D)); } catch(e){} }
 const idle = () => new Promise(ok => { const f = () => (pending || drag) ? setTimeout(f, 150) : ok(); f(); });
 function typing(){ const a = document.activeElement; return a && (a.tagName==='INPUT' || a.tagName==='TEXTAREA'); }
-function show(data, keepKey){
-  const newDay = D && D.today !== data.today;
+let lastKey = null, navAt = 0;   // 마지막으로 보던 날짜와 그 날짜로 넘긴 시각
+function curKey(){ return D && D.dates[idx] ? D.dates[idx].key : null; }
+function show(data){
+  // 불러오기를 시작한 때가 아니라 '지금' 보고 있는 날짜를 유지. 하루가 바뀌었으면 새 오늘로 가되, 방금 다른 날로 넘겨 보는 중이면 그대로 둠
+  const cur = curKey(), newDay = D && D.today !== data.today;
+  const stay = cur && (!newDay || (cur !== D.today && Date.now() - navAt < 600000));
   if (data.todos && pendDone.size) applyPend(data.todos);
   D = data; build();
-  const want = (!newDay && keepKey) || D.today;
+  const want = stay ? cur : D.today;
   let i = D.dates.findIndex(d => d.key === want);
   if (i < 0) { i = 0; D.dates.forEach((d,k)=>{ if(d.key <= want) i = k; }); }
   idx = Math.max(0, i);
@@ -391,7 +395,7 @@ function applyCell(c){
   return true;
 }
 let loadSeq = 0;
-async function load(keepKey, force){
+async function load(force){
   const my = ++loadSeq;
   loud = !!force || fetchingOld;
   setSync(1);
@@ -431,7 +435,7 @@ async function load(keepKey, force){
       await idle(); if (my !== loadSeq) return;
       if (wseq === s){ data = got; break; }
     }
-    if (data){ show(data, keepKey || (D && D.dates[idx] && D.dates[idx].key)); saveCache(); }
+    if (data){ show(data); saveCache(); }
     setSync(2);
     // 3) 구글 캘린더·Tasks 맞추기는 뒤에서
     const s2 = wseq;
@@ -485,6 +489,7 @@ function ring(p){
 }
 
 function render(){
+  if (curKey() !== lastKey){ lastKey = curKey(); navAt = Date.now(); }
   if (D && D.today){ const x = dt(D.today); $('#bigdate').innerHTML = String(x.getMonth()+1).padStart(2,'0') + String(x.getDate()).padStart(2,'0') + '<small>' + x.toLocaleDateString('en-US',{weekday:'short'}) + '</small>'; }
   $('#mbtn').classList.toggle('on', view==='month');
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v===view));
@@ -642,7 +647,7 @@ function renderMonth(){
     $('#title').innerHTML = Number(mon.slice(5)) + '월';
     $('#todaybtn').hidden = true; $('#week').style.display = 'none'; $('#summary').style.display = 'none';
     $('#main').innerHTML = '<div class="loading">지난 기록 불러오는 중…</div>';
-    if (!fetchingOld){ fetchingOld = true; loadedFrom = (mon + '-01' < (D.first || '')) ? D.first : mon + '-01'; load(D.dates[idx] && D.dates[idx].key).finally(() => { fetchingOld = false; }); }
+    if (!fetchingOld){ fetchingOld = true; loadedFrom = (mon + '-01' < (D.first || '')) ? D.first : mon + '-01'; load().finally(() => { fetchingOld = false; }); }
     return;
   }
   const [y, m] = mon.split('-').map(Number), last = new Date(y, m, 0).getDate();
@@ -687,7 +692,7 @@ function renderMonth(){
   $('#main').innerHTML = h;
 }
 $('#todaybtn').onclick = () => { if (view==='time'){ tKey = D.today; tA = null; return render(); } const j=D.dates.findIndex(d=>d.key===D.today); if(j>=0){ idx=j; render(); } };
-$('#reload').onclick = () => { if (!pending) load(D && D.dates[idx] && D.dates[idx].key, true); };
+$('#reload').onclick = () => { if (!pending) load(true); };
 
 // 좌우 스와이프로 날짜 이동
 let sx=null, sy=null;
@@ -705,7 +710,7 @@ let hiddenAt = 0;
 setInterval(() => { if (D && D.today && !pending && !typing() && D.today !== dayKeyNow()) load(); }, 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden){ hiddenAt = Date.now(); return; }
-  if (D && !pending && Date.now() - hiddenAt > 60000 && document.activeElement.tagName!=='TEXTAREA') load(D.dates[idx] && D.dates[idx].key);
+  if (D && !pending && Date.now() - hiddenAt > 60000 && document.activeElement.tagName!=='TEXTAREA') load();
 });
 
 // ───────── 할 일 ─────────
@@ -1105,7 +1110,7 @@ async function paintRun(a, b, color, label){
   try {
     TT[key] = await call('paintTime', key, a, b, color, label || '');
     const ck = TT[key].checked || [];
-    if (ck.length){ toast(ck.join(', ') + ' 루틴도 체크했어요 ✓'); load(D.dates[idx] && D.dates[idx].key); }
+    if (ck.length){ toast(ck.join(', ') + ' 루틴도 체크했어요 ✓'); load(); }
   }
   catch(e){ toast(e.message || '저장 실패'); ttLoad(key, true); }
   finally { busy(-1); if (view==='time') render(); }
